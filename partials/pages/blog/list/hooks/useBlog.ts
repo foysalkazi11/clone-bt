@@ -16,7 +16,7 @@ import { useTenant } from "context/Tenant.context";
 import { DEFAULT_BLOG_PLACEHOLDER } from "data/icons";
 import { useShelfSuggestions } from "hooks/api/useShelf";
 import useNavigation from "hooks/useNavigation";
-import { useRouter } from "next-nprogress-bar";
+import { useProgressRouter } from "hooks/useProgressRouter";
 import { useMemo } from "react";
 import routes from "routes";
 import addContentToStream from "utils/storage/addContentToStream";
@@ -28,7 +28,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   const { isHome } = useSpace();
   const { slug: roomId, isRoom } = useRoom();
   const { isMeetup } = useMeetupContext();
-  const router = useRouter();
+  const router = useProgressRouter();
   const { toSpace } = useNavigation();
   const blogRoute = toSpace({
     space: spaceId?.slug || "home",

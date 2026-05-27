@@ -1,0 +1,204 @@
+// ─── AlbumViewer — center panel photo display ─────────────────────────────────
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #111;
+  overflow: hidden;
+}
+
+// ─── Photo display area ───────────────────────────────────────────────────────
+
+.viewer__display {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+
+  &--empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+}
+
+.viewer__img {
+  // Absolutely fill the display area — reliable in flex contexts where
+  // percentage max-height can resolve incorrectly on portrait images.
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  display: block;
+
+  // video + iframe get the same treatment
+  &:is(video, iframe) {
+    object-fit: contain;
+  }
+}
+
+// ─── Prev / Next navigation ───────────────────────────────────────────────────
+
+.viewer__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s;
+  z-index: 2;
+
+  &:hover { background: rgba(255, 255, 255, 0.28); }
+  &:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
+
+  &--prev { left: 14px; }
+  &--next { right: 14px; }
+}
+
+// ─── Top bar — title · close ──────────────────────────────────────────────────
+
+.viewer__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 16px;
+  background: #1a1a1a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  min-height: 40px;
+}
+
+.viewer__barTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+
+.viewer__barClose {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.875rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.4);
+    outline-offset: 2px;
+  }
+}
+
+// ─── Footer — counter + metadata ──────────────────────────────────────────────
+
+.viewer__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 16px 10px;
+  background: #161616;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+.viewer__counter {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.viewer__caption {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer__description {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 0;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.viewer__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.viewer__tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+// ─── Empty state ──────────────────────────────────────────────────────────────
+
+.empty__icon {
+  font-size: 3rem;
+  color: rgba(255, 255, 255, 0.15);
+}
+
+.empty__text {
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0;
+}
+
+// ─── Loading skeleton ─────────────────────────────────────────────────────────
+
+.skeleton {
+  width: 60%;
+  height: 60%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1f1f1f 25%, #2a2a2a 50%, #1f1f1f 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

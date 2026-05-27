@@ -99,21 +99,32 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      {
-        source: "/",
-        destination: "/account/dashboard",
-      },
-      ...rewriteTenantPages(),
-      ...rewriteHubPages(),
-      ...mapSpaceAndRoomToSameRoute(),
-    ];
+    return {
+      // beforeFiles runs before filesystem lookup — ensures event routes
+      // resolve to app/[tenant]/event/[eventId] and are NOT caught by
+      // the afterFiles catch-all that maps /:tenant/:space/:path → room layout
+      beforeFiles: [
+        {
+          source: "/:tenant/event/:path*",
+          destination: "/:tenant/event/:path*",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/",
+          destination: "/account/dashboard",
+        },
+        ...rewriteTenantPages(),
+        ...rewriteHubPages(),
+        ...mapSpaceAndRoomToSameRoute(),
+      ],
+    };
   },
 };
 
 // We have to manually map even though the source and destination is same because these pages gets considered as dynamic space slug
 function rewriteTenantPages() {
-  const pages = ["login", "signup", "user", "map", "viewall"];
+  const pages = ["login", "signup", "user", "map", "viewall", "event"];
   return pages.map((page) => ({
     source: `/:tenant/${page}/:path*`,
     destination: `/:tenant/${page}/:path*`,

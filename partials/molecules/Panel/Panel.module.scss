@@ -41,8 +41,10 @@ $sideTrayWidth: 0px;
 }
 
 .right {
-  min-width: 33%;
-  //min-width: calc(33% - 3.125rem);
+  // Width controlled by CSS variable — override from a parent to change panel width.
+  // Default 33% on desktop; responsive overrides can be set on the aside element itself.
+  --right-panel-width: 33%;
+  min-width: var(--right-panel-width);
   border-left: 1px solid var(--border);
   &.open {
     transform: translateX(0%);
@@ -53,6 +55,9 @@ $sideTrayWidth: 0px;
   &.close {
     transform: translateX(100%);
     min-width: 0rem;
+  }
+  @include respond(lg) {
+    --right-panel-width: 40%;
   }
   .image {
     left: -25px;
@@ -167,6 +172,7 @@ $sideTrayWidth: 0px;
 
 .overlay {
   position: absolute;
+  top: 0;
   z-index: 100;
   background-color: var(--background-light);
   height: calc(100% - var(--header));

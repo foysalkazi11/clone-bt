@@ -241,6 +241,7 @@ const MessageThread = (props: MessageThreadProps) => {
           onDelete={onDeleteMessage}
           onReact={onReactMessage}
           onPinMessage={onPinMessage}
+          isDm
           onEdit={(message) => {
             editorRef.current?.edit(message);
             setSelected({ parent: message, sibling: null });

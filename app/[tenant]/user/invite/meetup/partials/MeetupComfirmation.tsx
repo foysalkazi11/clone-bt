@@ -1,6 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import React, { use, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "../partials/page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCalendarDays, faPlus } from "@fortawesome/pro-regular-svg-icons";
@@ -15,7 +15,7 @@ import { useUser } from "context/Auth.context";
 import InviteContainer, {
   useInviteUserUtilityFunction,
 } from "../../../partials/InviteContainer.component";
-import { useRouter, usePathname } from "next/navigation";
+import { useParams, useRouter, usePathname, useSearchParams } from "next/navigation";
 import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -23,20 +23,22 @@ import notification from "library/notification";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faMinus } from "@fortawesome/pro-light-svg-icons";
 
-type MeetupConfirmationProps = AppPageProps & {
+type MeetupConfirmationProps = {
   redirectLink?: string;
 };
 const MeetupConfirmation = (props: MeetupConfirmationProps) => {
-  const searchParams = props.searchParams != null ? use(props.searchParams) : ({} as Record<string, string>);
-  const params = props.params != null ? use(props.params) : ({} as Params);
+  const searchParamsHook = useSearchParams();
+  const { tenant } = useParams() as Params;
   const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);
   const [meetupJoinStatus, setMeetupJoinStatus] =
     useState<MeetingJoinStatusEnum>(MeetingJoinStatusEnum.Waiting);
   const [isAddNote, setIsAddNote] = useState(false);
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
-  const { itk: token, email = "", meetupId = "", space = "" } = searchParams;
-  const tenant = params?.tenant;
+  const token = searchParamsHook.get("itk") ?? "";
+  const email = searchParamsHook.get("email") ?? "";
+  const meetupId = searchParamsHook.get("meetupId") ?? "";
+  const space = searchParamsHook.get("space") ?? "";
   const { renderLoggedInDifferentEmail, handleDecline, btnContainer } =
     useInviteUserUtilityFunction(email, token);
   const user = useUser();
@@ -60,7 +62,7 @@ const MeetupConfirmation = (props: MeetupConfirmationProps) => {
     useMutation(UPDATE_USER_MEETING_JOIN_STATUS);
 
   const getFullPath = () => {
-    const searchString = new URLSearchParams(searchParams as Record<string, string>).toString();
+    const searchString = new URLSearchParams(searchParamsHook as unknown as Record<string, string>).toString();
     return `${pathname}${searchString ? `?${searchString}` : ""}`;
   };
 

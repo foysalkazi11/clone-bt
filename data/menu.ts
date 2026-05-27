@@ -27,6 +27,10 @@ import {
   faNotes,
   faPenToSquare,
   faToolbox,
+  faImages as faImagesLight,
+  faClipboardCheck as faClipboardCheckLight,
+  faBagShopping as faBagShoppingLight,
+  faStar as faStarLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb,
@@ -51,12 +55,19 @@ import {
   faMessages,
   faLockKeyhole,
   faFolder,
+  faImages,
+  faGift,
+  faClipboardCheck,
+  faDoorOpen,
+  faBagShopping,
+  faStar,
 } from "@fortawesome/pro-solid-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
 import {
   faMirror,
   faSpacesOpen,
+  faBtHub,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { faCommentLines } from "@fortawesome/pro-solid-svg-icons";
 
@@ -69,6 +80,11 @@ export type TLink = {
   size?: number;
   isPrivate?: boolean;
   submenu?: TLink[];
+};
+
+export type TLibrarySection = {
+  section: string;
+  items: TLink[];
 };
 
 const streamMenu = {
@@ -163,6 +179,12 @@ export const LIBRARY_MENU: TLink[] = [
     icon: faMessagePenLight,
     iconSolid: faMessagePen,
   },
+  {
+    link: routes.library.shop,
+    title: "Shop",
+    icon: faBagShoppingLight,
+    iconSolid: faBagShopping,
+  },
 ];
 
 const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
@@ -198,10 +220,22 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     iconSolid: faSackDollar,
   },
   {
+    link: routes.settings.space.shop,
+    title: "Shop",
+    icon: faBagShoppingLight,
+    iconSolid: faBagShopping,
+  },
+  {
     link: routes.settings.space.market,
     title: "Market",
     icon: faMegaphoneLight,
     iconSolid: faMegaphone,
+  },
+  {
+    link: routes.settings.space.featuredCards,
+    title: "Featured Cards",
+    icon: faStarLight,
+    iconSolid: faStar,
   },
   // {
   //   link: routes.settings.community.streams,
@@ -256,6 +290,12 @@ export const SPACE_SETTINGS_MENU = {
       iconSolid: faSackDollar,
     },
     {
+      link: routes.settings.space.shop,
+      title: "Shop",
+      icon: faBagShoppingLight,
+      iconSolid: faBagShopping,
+    },
+    {
       link: routes.settings.space.market,
       title: "Market",
       icon: faMegaphoneLight,
@@ -268,8 +308,24 @@ export const SPACE_SETTINGS_MENU = {
       iconSolid: faBlog,
     },
   ],
-  [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+  [SpaceType.Community]: [
+    ...COMMON_SPACE_DETAILS_SETTINGS_MENU,
+    {
+      link: routes.settings.space.events,
+      title: "Events",
+      icon: faClipboardCheckLight,
+      iconSolid: faClipboardCheck,
+    },
+  ],
+  [SpaceType.Event]: [
+    ...COMMON_SPACE_DETAILS_SETTINGS_MENU,
+    {
+      link: routes.settings.space.events,
+      title: "Events",
+      icon: faClipboardCheckLight,
+      iconSolid: faClipboardCheck,
+    },
+  ],
   [SpaceType.Provider]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
 };
@@ -430,5 +486,79 @@ export const LIBRARY_MENU_FOR_MEETING_FOR_GUEST: TLink[] = [
     title: "Shelves",
     icon: faFoldersLight,
     iconSolid: faFolder,
+  },
+];
+
+// Community Space Library Menu (sectioned)
+export const COMMUNITY_LIBRARY_MENU: TLibrarySection[] = [
+  {
+    section: "",
+    items: [
+      {
+        link: routes.library.hub,
+        title: "Hub",
+        icon: faBtHub,
+        iconSolid: faBtHub,
+      },
+      {
+        link: routes.library.stream,
+        title: "Stream",
+        icon: faMessagesLight,
+        iconSolid: faMessages,
+      },
+      {
+        link: routes.library.messages,
+        title: "Direct Messages",
+        icon: faMessageDotsLight,
+        iconSolid: faMessageDots,
+      },
+      {
+        link: routes.library.meetups,
+        title: "Meetups",
+        icon: faCameraWebLight,
+        iconSolid: faCameraWeb,
+      },
+      {
+        link: routes.library.participants,
+        title: "Participants",
+        icon: faCircleUserLight,
+        iconSolid: faCircleUser,
+      },
+      {
+        link: routes.library.shelves,
+        title: "Shelves",
+        icon: faFoldersLight,
+        iconSolid: faFolder,
+      },
+      {
+        link: routes.library.rooms,
+        title: "Rooms",
+        icon: faDoorClosedLight,
+        iconSolid: faDoorOpen,
+      },
+    ],
+  },
+  {
+    section: "Apps",
+    items: [
+      {
+        link: routes.library.shop,
+        title: "Shop",
+        icon: faBagShoppingLight,
+        iconSolid: faBagShopping,
+      },
+      {
+        link: routes.library.album,
+        title: "Photos",
+        icon: faImagesLight,
+        iconSolid: faImages,
+      },
+      {
+        link: "rsvp",
+        title: "RSVP",
+        icon: faClipboardCheckLight,
+        iconSolid: faClipboardCheck,
+      },
+    ],
   },
 ];

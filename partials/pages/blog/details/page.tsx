@@ -15,15 +15,10 @@ import { parseISO } from "date-fns";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
-interface BlogDetailsProps {
-  params: Params & {
-    blogId: string;
-  };
-}
-
-const BlogDetails = (props: BlogDetailsProps) => {
-  const { tenant, space, blogId } = props.params;
+const BlogDetails = () => {
+  const { tenant, space, blogId } = useParams() as Params & { blogId: string };
   const isHome = space === "home";
   const { data, loading } = useQuery(GET_BLOG, {
     variables: {

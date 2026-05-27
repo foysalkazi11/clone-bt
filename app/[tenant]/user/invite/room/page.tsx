@@ -1,10 +1,9 @@
 "use client";
-import React, { use, useMemo } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
 import notification from "library/notification";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
@@ -12,26 +11,27 @@ import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
 import { useInviteUserUtilityFunction } from "../../partials/InviteContainer.component";
 
-interface RoomInvitePageProps extends AppPageProps {
-  params?: Promise<any>;
-  searchParams?: Promise<any>;
-}
-
-const RoomInvite = (props: RoomInvitePageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
+const RoomInvite = () => {
+  const { tenant } = useParams() as { tenant: string };
+  const searchParams = useSearchParams();
   const [acceptRoomInvite, { loading: loadingRoomInvite }] =
     useMutation(ACCEPT_ROOM_INVITE);
 
   const {
-    itk: token,
+    itk: token = "",
     email = "",
     spaceType = "",
     space = "",
     roomId = "",
     type: inviteType = "",
-  } = searchParams;
-  const tenant = params?.tenant;
+  } = Object.fromEntries(searchParams.entries()) as {
+    itk?: string;
+    email?: string;
+    spaceType?: string;
+    space?: string;
+    roomId?: string;
+    type?: string;
+  };
   const user = useUser();
   const authMethods = useAuthMethod();
   const isUser = useMemo(() => user?.id, [user?.id]);

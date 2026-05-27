@@ -17,7 +17,7 @@ import {
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
 import { useMutation, useQuery } from "@apollo/client";
 import {
@@ -28,7 +28,6 @@ import {
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
-import { useParams } from "next/navigation";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
 import notification from "library/notification";
@@ -44,15 +43,8 @@ import styles from "./page.module.scss";
 import { parseImageFromJson } from "@atomic/molecules/Editor/utils/parseImage";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import BlogDetails from "@atomic/pages/blog/details/page";
-interface BlogDetailsProps {
-  params: {
-    blogId: string;
-    actionType: "edit" | "create";
-  } & Params;
-}
-
-const BlogCenterForm = (props: BlogDetailsProps) => {
-  const { space, blogId, actionType } = props.params;
+const BlogCenterForm = () => {
+  const { space, blogId, actionType } = useParams() as Params & { blogId: string; actionType?: "edit" | "create" };
 
   const { slug: roomId } = useRoom();
 
@@ -195,7 +187,7 @@ const BlogCenterForm = (props: BlogDetailsProps) => {
   return (
     <Fragment>
       <Modal show={showPreview} hideModal={() => setShowPreview(false)}>
-        <BlogDetails params={props.params} />
+        <BlogDetails />
       </Modal>
       <AdminHeader
         middleText="Blog"

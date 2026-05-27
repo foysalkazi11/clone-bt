@@ -12,6 +12,7 @@ import React, { Fragment } from "react";
 import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import UserRoleAccessProvider from "context/UserRoleAccess.context";
 import {
@@ -51,13 +52,29 @@ const TenantLayout = async ({
       result = data.getATenantByTenantIdGlobal;
     } catch (error) {
       console.error("Error fetching tenant data:");
-      redirect("/"); // Redirect to an error page
-      // return;
+      // Let children render — event pages handle their own data via API_KEY
+      return (
+        <TenantProvider slug={tenant} tenant={null}>
+          <UserRoleAccessProvider>
+            <Meetup>
+              <main>{children}</main>
+            </Meetup>
+          </UserRoleAccessProvider>
+        </TenantProvider>
+      );
     }
   }
 
   if (!result) {
-    return <div>Error: Tenant data not found</div>;
+    return (
+      <TenantProvider slug={tenant} tenant={null}>
+        <UserRoleAccessProvider>
+          <Meetup>
+            <main>{children}</main>
+          </Meetup>
+        </UserRoleAccessProvider>
+      </TenantProvider>
+    );
   }
 
   console.log("result", result); // re-deploy test

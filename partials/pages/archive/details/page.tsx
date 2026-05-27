@@ -1,7 +1,8 @@
 "use client";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import useNavigation from "hooks/useNavigation";
-import React, { use, useEffect, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import { SpaceAccessEnum, MediaDataType } from "@type/graphql";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
@@ -47,12 +48,12 @@ const mediaEditDefault: TMediaEdit = {
   },
 };
 
-const MediaDetails = (props: AppPageProps) => {
-  const params = props.params != null ? use(props.params) : ({} as Params);
-  const searchParams = props.searchParams != null ? use(props.searchParams) : ({} as Record<string, string | string[] | undefined>);
-  const shelfId = params.shelfId || searchParams.shelfId;
-  const mediaId = params.mediaId || searchParams.mediaId;
-  const defaultPanel = searchParams.defaultPanel;
+const MediaDetails = () => {
+  const params = useParams() as Params & { shelfId?: string; mediaId?: string };
+  const searchParams = useSearchParams();
+  const shelfId = params.shelfId || searchParams.get("shelfId") || "";
+  const mediaId = params.mediaId || searchParams.get("mediaId") || "";
+  const defaultPanel = searchParams.get("defaultPanel");
   const [toggleTab, setToggleTab] = useState(defaultPanel !== "comments");
   const [isAccessView, setIsAccessView] = useState(false);
   const [accessType, setAccessType] = useState<SpaceAccessEnum>(

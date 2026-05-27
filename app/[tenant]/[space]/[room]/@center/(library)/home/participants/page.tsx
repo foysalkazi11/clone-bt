@@ -6,12 +6,11 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import routes from "routes";
 
-const ParticipantsHub = (props: AppPageProps) => {
+const ParticipantsHub = () => {
   const router = useRouter();
   const navigate = useNavigation();
   return (
     <ParticipantsPage
-      {...props}
       icon={faUserCircle}
       actionBarProps={{
         backIconProps: {

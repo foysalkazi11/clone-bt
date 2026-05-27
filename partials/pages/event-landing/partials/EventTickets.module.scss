@@ -1,0 +1,84 @@
+@import "mixins";
+
+.tickets {
+  // Feature Cards Grid
+  &__cardsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+    margin-bottom: 32px;
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    background: white;
+    border: 3px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+
+    @include respond(sm) {
+      padding: 16px;
+    }
+    transition: all 0.3s;
+    position: relative;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+      border-color: var(--event-secondary, #d2691e);
+    }
+
+    &--popular {
+      border-color: var(--event-accent, #ffd700);
+      background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+    }
+  }
+
+  &__popularBadge {
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
+    color: #000;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  &__cardPrice {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+
+    @include respond(sm) {
+      font-size: 2rem;
+    }
+  }
+
+  // Family Package
+  &__familyExample {
+    background: linear-gradient(to right, #f0fdf4, #ecfdf5);
+    border: 2px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  &__familyCalc {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #bbf7d0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+}

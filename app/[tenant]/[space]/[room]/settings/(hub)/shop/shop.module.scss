@@ -1,0 +1,1076 @@
+// ── Shop Hub Admin — scoped styles ───────────────────────────────────────────
+// All components inside partials/ import this file as "../../shop.module.scss"
+
+// ── Panel (shared wrapper) ────────────────────────────────────────────────────
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+}
+
+// ── Typography / state ────────────────────────────────────────────────────────
+.loading {
+  color: var(--foreground-light);
+  font-size: 0.875rem;
+  padding: 1rem 0;
+}
+
+.empty {
+  color: var(--foreground-light);
+  font-size: 0.875rem;
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.error {
+  color: var(--color-error, #ff0000);
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-radius: 0.375rem;
+}
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-primary, #fe5d1f);
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  background: var(--background-dark, #e4e4e7);
+  color: var(--foreground-dark, #3f3f46);
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    opacity: 0.8;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btnOutline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--foreground, #52525b);
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) {
+    background: var(--background-dark, #e4e4e7);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.linkBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-primary, #fe5d1f);
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--foreground-light, #71717a);
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--foreground-dark, #3f3f46);
+  }
+}
+
+.formNav {
+  padding: 0.75rem 1.25rem 0;
+  border-bottom: 1px solid var(--border, #d4d4d8);
+  margin-bottom: 0;
+}
+
+.actionBtn {
+  padding: 0.25rem 0.625rem;
+  background: var(--background-dark, #e4e4e7);
+  color: var(--foreground-dark, #3f3f46);
+  border: none;
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    opacity: 0.8;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--danger {
+    background: #fee2e2;
+    color: #b91c1c;
+
+    &:hover:not(:disabled) {
+      background: #fecaca;
+    }
+  }
+}
+
+// ── Kebab / 3-dot menu ────────────────────────────────────────────────────────
+.kebab {
+  position: relative;
+  display: inline-block;
+
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background: none;
+    border: none;
+    border-radius: 0.25rem;
+    font-size: 1.125rem;
+    color: var(--foreground-light, #71717a);
+    cursor: pointer;
+    line-height: 1;
+
+    &:hover {
+      background: var(--background-dark, #e4e4e7);
+      color: var(--foreground, #3f3f46);
+    }
+  }
+
+  &__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 50;
+    min-width: 10rem;
+    background: #fff;
+    border: 1px solid var(--border, #d4d4d8);
+    border-radius: 0.375rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 0.25rem 0;
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.875rem;
+    background: none;
+    border: none;
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--foreground, #3f3f46);
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--background-dark, #f4f4f5);
+    }
+
+    &--danger {
+      color: #b91c1c;
+
+      &:hover {
+        background: #fee2e2;
+      }
+    }
+  }
+
+  &__divider {
+    height: 1px;
+    background: var(--border, #e4e4e7);
+    margin: 0.25rem 0;
+  }
+}
+
+// ── Multi-image grid ──────────────────────────────────────────────────────────
+
+.imageGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.imageGridThumb {
+  position: relative;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--background-dark);
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.imageGridRemove {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border: none;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover { background: rgba(220,38,38,0.85); }
+}
+
+.imageGridPrimary {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.15rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.imageGridAdd {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 0.375rem;
+  border: 1.5px dashed var(--border);
+  background: var(--background-light);
+  color: var(--foreground-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+  transition: border-color 0.15s, color 0.15s;
+
+  span:first-child { font-size: 1.4rem; line-height: 1; }
+
+  &:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+// ── Form ──────────────────────────────────────────────────────────────────────
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  max-width: 52rem;
+
+  &__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--foreground-dark, #3f3f46);
+    margin: 0 0 0.25rem;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+}
+
+// ── Scope tag (hub-wide / space badge row) ────────────────────────────────────
+.scopeTag {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--background, #f8f8f8);
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+}
+
+// ── Form fields ───────────────────────────────────────────────────────────────
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  &--row {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+
+    > .field {
+      flex: 1 1 12rem;
+    }
+  }
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground-dark, #3f3f46);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--foreground, #52525b);
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: var(--foreground-light, #71717a);
+}
+
+.fieldError {
+  font-size: 0.75rem;
+  color: var(--color-error, #ff0000);
+}
+
+.input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--foreground-dark, #3f3f46);
+  background: var(--background-light, #fff);
+  width: 100%;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: 2px solid var(--color-primary, #fe5d1f);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+
+  &--error {
+    border-color: var(--color-error, #ff0000);
+  }
+}
+
+.textarea {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--foreground-dark, #3f3f46);
+  background: var(--background-light, #fff);
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+
+  &:focus {
+    outline: 2px solid var(--color-primary, #fe5d1f);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+}
+
+.select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--foreground-dark, #3f3f46);
+  background: var(--background-light, #fff);
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+
+  &:focus {
+    outline: 2px solid var(--color-primary, #fe5d1f);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+}
+
+.filterSelect {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--foreground, #52525b);
+  background: var(--background-light, #fff);
+  cursor: pointer;
+
+  &:focus {
+    outline: 2px solid var(--color-primary, #fe5d1f);
+    outline-offset: -1px;
+  }
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 2px solid var(--border, #d4d4d8);
+    font-weight: 600;
+    color: var(--foreground-dark, #3f3f46);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--background-dark, #e4e4e7);
+    color: var(--foreground, #52525b);
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background: var(--background, #f8f8f8);
+  }
+
+  tfoot td {
+    border-top: 2px solid var(--border, #d4d4d8);
+    border-bottom: none;
+  }
+
+  &__name {
+    font-weight: 500;
+    color: var(--foreground-dark, #3f3f46);
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  &__thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: var(--background-dark, #e4e4e7);
+  }
+
+  &__actions {
+    white-space: nowrap;
+    text-align: right;
+
+    > * + * {
+      margin-left: 0.375rem;
+    }
+  }
+}
+
+// ── Status badges ─────────────────────────────────────────────────────────────
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--background-dark, #e4e4e7);
+  color: var(--foreground, #52525b);
+
+  &--imported {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+  }
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+
+  // Order status
+  &--pending {
+    background: #fef9c3;
+    color: #854d0e;
+  }
+
+  &--confirmed {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &--failed {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  &--refunded {
+    background: #f3e8ff;
+    color: #6b21a8;
+  }
+
+  // Fulfillment status
+  &--unfulfilled {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &--partial {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  &--fulfilled {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  // Product / campaign status
+  &--active {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &--draft {
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  &--inactive {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &--archived {
+    background: #e5e7eb;
+    color: #6b7280;
+  }
+
+  &--sold-out {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  &--published {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+}
+
+// ── Variants sub-form ─────────────────────────────────────────────────────────
+.variants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+    padding: 0.625rem;
+    background: var(--background, #f8f8f8);
+    border: 1px solid var(--border, #d4d4d8);
+    border-radius: 0.375rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__checkbox {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.2rem;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+  }
+
+  &__grip {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary, #9ca3af);
+    cursor: grab;
+    touch-action: none;
+    padding: 0;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__removeBtn {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    border-radius: 9999px;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: #fecaca;
+    }
+  }
+}
+
+// ── Product picker ────────────────────────────────────────────────────────────
+.productPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+
+    &:hover {
+      background: var(--background, #f8f8f8);
+    }
+
+    input[type="checkbox"] {
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+  }
+
+  &__name {
+    flex: 1;
+    color: var(--foreground-dark, #3f3f46);
+  }
+
+  &__price {
+    color: var(--foreground-light, #71717a);
+    font-size: 0.8125rem;
+  }
+}
+
+// ── Discount rows ─────────────────────────────────────────────────────────────
+.discount__row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  padding: 0.625rem;
+  background: var(--background, #f8f8f8);
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+
+  .select,
+  .input {
+    width: auto;
+  }
+}
+
+// ── Campaign cards ────────────────────────────────────────────────────────────
+.campaignList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.campaignRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--background-light, #fff);
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.5rem;
+
+  &__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary, #18181b);
+  }
+
+  &__meta {
+    font-size: 0.8125rem;
+    color: var(--text-secondary, #71717a);
+    margin-top: 0.125rem;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover &__actions {
+    opacity: 1;
+  }
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: none;
+  border: none;
+  border-radius: 0.375rem;
+  color: var(--text-secondary, #71717a);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.12s ease, color 0.12s ease;
+
+  &:hover {
+    background: var(--background-dark, #e4e4e7);
+    color: var(--text-primary, #18181b);
+  }
+}
+
+.campaignCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--background-light, #fff);
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.5rem;
+  flex-wrap: wrap;
+
+  &__main {
+    flex: 1 1 16rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  &__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--foreground-dark, #3f3f46);
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.8125rem;
+    color: var(--foreground-light, #71717a);
+  }
+
+  &__dates {
+    font-size: 0.8125rem;
+    color: var(--foreground-light, #71717a);
+  }
+
+  &__desc {
+    font-size: 0.8125rem;
+    color: var(--foreground-light, #71717a);
+    margin: 0;
+  }
+
+  &__status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: flex-end;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+}
+
+// ── Eye visibility toggle ─────────────────────────────────────────────────────
+.eyeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: none;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.25rem;
+  color: var(--foreground-light, #a1a1aa);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+
+  &:hover:not(:disabled) {
+    background: var(--background-dark, #e4e4e7);
+    color: var(--foreground-dark, #3f3f46);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--on {
+    border-color: var(--color-primary, #fe5d1f);
+    color: var(--color-primary, #fe5d1f);
+  }
+}
+
+.removeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: none;
+  border: none;
+  border-radius: 0.25rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--foreground-light, #a1a1aa);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+
+  &:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ── Campaign product rows (inside CampaignForm) ───────────────────────────────
+.campaignProductList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+}
+
+.campaignProductRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.375rem;
+  background: var(--background-light, #fff);
+  transition: opacity 0.15s;
+
+  &--hidden {
+    opacity: 0.45;
+  }
+
+  &__thumb {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  &__thumbPlaceholder {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: var(--background-dark, #e4e4e7);
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--foreground-dark, #3f3f46);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__meta {
+    font-size: 0.75rem;
+    color: var(--foreground-light, #71717a);
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+}
+
+// ── Order detail ──────────────────────────────────────────────────────────────
+.orderDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__id {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--foreground-dark, #3f3f46);
+    margin: 0;
+  }
+
+  &__badges {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--foreground, #52525b);
+    }
+  }
+
+  &__sectionTitle {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--foreground-dark, #3f3f46);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.25rem;
+  }
+}

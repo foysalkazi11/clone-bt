@@ -100,6 +100,8 @@ const mocks = [
         spaceId,
         nextToken: "",
       },
+      fetchPolicy: "cache-and-network",
+      
     },
     result: {
       data: {

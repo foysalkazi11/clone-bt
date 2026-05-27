@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -9,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAuthMethod, useUser } from "context/Auth.context";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   sendUserAttributeVerificationCode,
   signInWithRedirect,
@@ -35,13 +34,8 @@ const loginDefault: TLogin = {
   email: "",
   password: "",
 };
-interface LoginPageProps extends AppPageProps {
-  params: Promise<Params>;
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}
-
-const LoginPage = (props: LoginPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const LoginPage = () => {
+  const params = useParams() as Params;
   const { slug, description } = useTenant();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();

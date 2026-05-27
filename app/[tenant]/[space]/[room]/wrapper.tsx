@@ -1,5 +1,5 @@
 "use client";
-import React, { Fragment } from "react";
+import React from "react";
 
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
@@ -16,6 +16,11 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
+import { CartProvider } from "context/Cart.context";
+import { CampaignLanding } from "partials/pages/shop/CampaignLanding.component";
+import { ShopStorefront } from "partials/pages/shop/ShopStorefront.component";
+import { useTenant } from "context/Tenant.context";
+import HubRightPanel from "partials/pages/hub/HubRightPanel";
 
 import styles from "./wrapper.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
@@ -29,15 +34,18 @@ import {
   faCommentLines as faCommentLinesLight,
   faFolders as faFoldersLight,
   faFileCircleCheck as faFileCircleCheckLight,
+  faBagShopping as faBagShoppingLight,
   // faMirror as faMirrorLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCommentLines,
   faFileCircleCheck,
+  faBagShopping,
 } from "@fortawesome/pro-solid-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
-  const { right, left, rightIcon, toggle, closePanel } = usePanel();
+  const { right, left, rightIcon, toggle, closePanel, shopStorefrontOpen, shopCampaignId, openShop, closeShop } = usePanel();
+  const { slug: tenantSlug } = useTenant();
   const params = useParams<Params & { project: string }>();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
@@ -51,7 +59,8 @@ const StreamLayout = ({ children }: any) => {
   const isRoom = params?.room !== "room";
   const router = useRouter();
   const pathname = usePathname();
-  const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
+  const isSettings = pathname.includes("/settings");
+  const isHub = params?.room === routes.library.hub;
   const meetupActions = useMeetupActions();
   const isTablet = useMediaQuery("lg");
   const isMobile = useMediaQuery("md");
@@ -80,22 +89,52 @@ const StreamLayout = ({ children }: any) => {
     }
   };
 
-  const iconResult = getIcon(pathname, params, spaceType);
+  const iconResult = (shopCampaignId || shopStorefrontOpen)
+    ? { icon: faBagShoppingLight, iconSolid: faBagShopping }
+    : getIcon(pathname, params, spaceType);
+
+  const panelChildren = shopCampaignId ? (
+    <CartProvider>
+      <CampaignLanding
+        campaignId={shopCampaignId}
+        tenant={tenantSlug}
+        sourceType="stream"
+        onBack={() => openShop()}
+      />
+    </CartProvider>
+  ) : shopStorefrontOpen ? (
+    <CartProvider>
+      <ShopStorefront params={params as { tenant: string; space: string; room: string }} />
+    </CartProvider>
+  ) : isHub ? (
+    <HubRightPanel />
+  ) : (
+    children
+  );
+
+  const content = (
+    <div className={styles.rightPanel} {...rightPanel}>
+      {panelChildren}
+    </div>
+  );
+
+  if (isSettings) {
+    return content;
+  }
 
   return (
-    <Wrapper
-      width={right ? "33%" : "0%"}
+    <Panel
+      width={isHub || right ? "33%" : "0%"}
       icon={iconResult?.icon}
       iconSolid={iconResult?.iconSolid}
       always={!params.project}
       direction="right"
-      open={right}
-      onToggle={togglePanel}
+      open={isHub || right}
+      showFloatButton={!isHub}
+      onToggle={isHub ? undefined : togglePanel}
     >
-      <div className={styles.rightPanel} {...rightPanel}>
-        {children}
-      </div>
-    </Wrapper>
+      {content}
+    </Panel>
   );
 };
 

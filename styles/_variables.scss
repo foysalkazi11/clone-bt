@@ -41,9 +41,9 @@
   --medium-button: 9.375rem;
   --small-button: 6.25rem;
 
-  // Bigtopa Colors
-  --color-primary: #fe5d1f;
-  --color-secondary: #80c627;
+  // Bigtopa Colors — inherit from tenant variable.css if set, else use defaults
+  --color-primary: var(--primary, #fe5d1f);
+  --color-secondary: var(--secondary, #80c627);
   --color-error: #ff0000;
 }
 

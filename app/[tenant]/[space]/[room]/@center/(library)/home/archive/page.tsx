@@ -4,13 +4,12 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faEllipsisV, faFolders } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment, use, useState } from "react";
-import { EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
 import ContentList from "@atomic/pages/archive/partials/contents/ContentList.component";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -40,11 +39,11 @@ import { useShelves } from "hooks/api/useShelf";
 import { useMediaList } from "hooks/interface/useMediaList";
 import { useMediaTags } from "hooks/interface/useMediaTags";
 
-const ArchiveHub = (props: AppPageProps) => {
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
-  const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-  const archiveId = (searchParams["shelves"] ?? "") as string;
-  const chatId = (searchParams["chatId"] ?? "") as string;
+const ArchiveHub = () => {
+  const searchParams = useSearchParams();
+  const mediaId = searchParams.get(SearchParams.MEDIA_ID) ?? "";
+  const archiveId = searchParams.get("shelves") ?? "";
+  const chatId = searchParams.get("chatId") ?? "";
 
   const navigation = useNavigation();
   const router = useRouter();

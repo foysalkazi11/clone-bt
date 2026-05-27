@@ -16,12 +16,12 @@ const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
   const { _id, name, thumbnail, type, mediaType, url, loading, image } =
     content;
-  // console.log({ content });
 
   const { icon } = getImage(content);
-  //const imageUrl =
-  thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
-  const imageUrl = thumbnail;
+  const imageUrl =
+    thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
+
+  const [dimensions, setDimensions] = useState<{ w: number; h: number } | null>(null);
 
   const isLink = mediaType === MediaTypeEnum.Link;
 
@@ -78,7 +78,14 @@ const Content = (props: ContentProps) => {
       <figure key={_id} onClick={() => onViewContent(content)}>
         <div className={styles.imageContainer}>
           {!loading && imageUrl ? (
-            <img src={imageUrl} alt={name} />
+            <img
+              src={imageUrl}
+              alt={name}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                setDimensions({ w: img.naturalWidth, h: img.naturalHeight });
+              }}
+            />
           ) : (
             <>
               <img
@@ -92,7 +99,12 @@ const Content = (props: ContentProps) => {
           )}
         </div>
         <figcaption>
-          <h6 className="line-clamp-2">{name}</h6>
+          {dimensions && (
+            <span className={styles.content__dimensions}>
+              {dimensions.w} × {dimensions.h}
+            </span>
+          )}
+          <h6>{name}</h6>
         </figcaption>
       </figure>
     </li>

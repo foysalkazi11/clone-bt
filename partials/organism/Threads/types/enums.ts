@@ -15,4 +15,6 @@ export enum SearchParams {
   MESSAGE_TYPE = "type",
   /** Space specific stream filter */
   SPACE_FILTER = "space",
+  /** Channel filter — filters stream to a specific channel */
+  CHANNEL_ID = "channelId",
 }

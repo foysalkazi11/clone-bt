@@ -18,7 +18,7 @@ const MediaDetails = dynamic(
   },
 );
 
-const ShelfDiscovery = (props: AppPageProps) => {
+const ShelfDiscovery = () => {
   const { right, left, toggle } = usePanel();
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
@@ -45,7 +45,6 @@ const ShelfDiscovery = (props: AppPageProps) => {
         {...centerPanel}
       >
         <MediaList
-          {...props}
           onShowComments={(shelfId, mediaId) =>
             setShowComments({ shelfId, mediaId, defaultPanel: "comments" })
           }
@@ -65,7 +64,7 @@ const ShelfDiscovery = (props: AppPageProps) => {
           {...rightPanel}
         >
           {showComments ? (
-            <MediaDetails searchParams={Promise.resolve(showComments)} params={props.params ?? Promise.resolve({})} />
+            <MediaDetails />
           ) : (
             <Discovery />
           )}

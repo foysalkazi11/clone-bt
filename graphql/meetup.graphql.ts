@@ -193,6 +193,8 @@ export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
     scheduleMemberAcceptanceChart {
       invited
     }
+    meetStatus
+    isJoinable
   }
 }
 `);
@@ -301,6 +303,7 @@ query GetMeetUpList($input: GetMeetUpsInput!) {
       slug
       createdAt
       messageId
+      isJoinable
   }
 }
 `);

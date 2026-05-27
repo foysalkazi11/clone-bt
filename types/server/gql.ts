@@ -14,6 +14,18 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+  "\n  query GetSpaceAlbum($spaceId: ID!) {\n    getSpaceAlbum(spaceId: $spaceId) {\n      spaceId\n      tenantId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n    }\n  }\n": typeof types.GetSpaceAlbumDocument;
+  "\n  mutation AddPhotosToAlbum($spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToAlbum(spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n": typeof types.AddPhotosToAlbumDocument;
+  "\n  mutation DeletePhoto($photoId: ID!) {\n    deletePhoto(photoId: $photoId)\n  }\n": typeof types.DeletePhotoDocument;
+  "\n  mutation AddPhotosToGallery($galleryId: ID!, $spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToGallery(galleryId: $galleryId, spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n": typeof types.AddPhotosToGalleryDocument;
+  "\n  mutation AddGalleryPhotoToAlbum($photoId: ID!, $spaceId: ID!, $tenantId: ID!) {\n    addGalleryPhotoToAlbum(photoId: $photoId, spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n": typeof types.AddGalleryPhotoToAlbumDocument;
+  "\n  mutation AddAlbumPhotoToGallery($photoId: ID!, $galleryId: ID!) {\n    addAlbumPhotoToGallery(photoId: $photoId, galleryId: $galleryId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n": typeof types.AddAlbumPhotoToGalleryDocument;
+  "\n  mutation CreateGallery(\n    $spaceId: ID!\n    $tenantId: ID!\n    $name: String!\n    $description: String\n    $coverPhotoId: ID\n  ) {\n    createGallery(\n      spaceId: $spaceId\n      tenantId: $tenantId\n      name: $name\n      description: $description\n      coverPhotoId: $coverPhotoId\n    ) {\n      _id\n      spaceId\n      tenantId\n      name\n      description\n      coverPhotoId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n      isPublished\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CreateGalleryDocument;
+  "\n  mutation DeleteGallery($galleryId: ID!) {\n    deleteGallery(galleryId: $galleryId)\n  }\n": typeof types.DeleteGalleryDocument;
+  "\n  mutation UpdatePhoto($photoId: ID!, $input: UpdatePhotoInput!) {\n    updatePhoto(photoId: $photoId, input: $input) {\n      _id\n      url\n      caption\n      description\n      tags\n      status\n    }\n  }\n": typeof types.UpdatePhotoDocument;
+  "\n  mutation RecordGalleryView($input: RecordGalleryViewInput!) {\n    recordGalleryView(input: $input) {\n      galleryId\n      sourceType\n      viewedAt\n    }\n  }\n": typeof types.RecordGalleryViewDocument;
+  "\n  query GetGalleryViews($galleryId: ID!) {\n    getGalleryViews(galleryId: $galleryId) {\n      galleryId\n      userId\n      sourceType\n      ref\n      viewedAt\n    }\n  }\n": typeof types.GetGalleryViewsDocument;
+  "\n  mutation PublishGallery($galleryId: ID!, $isPublished: Boolean!) {\n    publishGallery(galleryId: $galleryId, isPublished: $isPublished) {\n      _id\n      name\n      isPublished\n      updatedAt\n    }\n  }\n": typeof types.PublishGalleryDocument;
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n": typeof types.BreadcrumbDocument;
   "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n    installedAt\n  }\n": typeof types.ApplicationFragmentDoc;
   "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n": typeof types.InstalledAppsDocument;
@@ -38,6 +50,12 @@ type Documents = {
   "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n": typeof types.ApproveBlogForHubDocument;
   "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n": typeof types.PublishBlogForHubDocument;
   "\n  query BlogStatus($input: GetAllSpaceBlogInput!) {\n    getBlogStatusInfo(input: $input) {\n      draftCount\n      publishedCount\n      scheduleCount\n    }\n  }\n": typeof types.BlogStatusDocument;
+  "\n  fragment DMEmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n": typeof types.DmEmojiUpdateFragmentDoc;
+  "\n  fragment EmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n": typeof types.EmojiUpdateFragmentDoc;
+  "\n  query GetSpaceChannels($spaceId: ID!, $tenantId: ID!) {\n    getSpaceChannels(spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.GetSpaceChannelsDocument;
+  "\n  mutation CreateChannel($input: CreateChannelInput!) {\n    createChannel(input: $input) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CreateChannelDocument;
+  "\n  mutation UpdateChannel($channelId: ID!, $input: UpdateChannelInput!) {\n    updateChannel(channelId: $channelId, input: $input) {\n      _id\n      name\n      slug\n      description\n      updatedAt\n    }\n  }\n": typeof types.UpdateChannelDocument;
+  "\n  mutation DeleteChannel($channelId: ID!) {\n    deleteChannel(channelId: $channelId)\n  }\n": typeof types.DeleteChannelDocument;
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.GetAllGroupsForATenantDocument;
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.GetAllGroupsForASpaceDocument;
   "\n  mutation CreateNewGroup($input: GroupInput!) {\n  createNewGroup(input: $input) {\n    _id\n    description\n    groupName\n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.CreateNewGroupDocument;
@@ -60,17 +78,58 @@ type Documents = {
   "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      thumbnail\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n": typeof types.OnThumbnailUploadConfirmedDocument;
   "\n  query GetContent($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...Content\n    }\n  }\n": typeof types.GetContentDocument;
   "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n      email\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n": typeof types.ChatFragmentDoc;
-  "\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n": typeof types.DirectMessageFragmentFragmentDoc;
+  "\n  fragment SubscriptionDirectMessage on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n": typeof types.SubscriptionDirectMessageFragmentDoc;
   "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        ...Conversation\n      }\n    }\n  }\n": typeof types.DirectConversationsDocument;
   "\n  subscription OnCreateDirectMessages(\n    $tenantId: String!\n    $receiverId: String!\n  ) {\n    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {\n      ...Conversation\n    }\n  }\n": typeof types.OnCreateDirectMessagesDocument;
   "\n  query AdminMessage(\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $chatId: String\n    $parentId: String\n    $filter: AdminMessageFilter\n  ) {\n    listAdminMessages(\n      input: {\n        adminMessageFilter: $filter\n        spaceMessageInput: {\n          limit: 20\n          order: $order\n          space: $space\n          room: $room\n          nextToken: $nextToken\n          prevToken: $prevToken\n          chatId: $chatId\n          parentId: $parentId\n        }\n      }\n    ) {\n      isFirstPage\n      chatId\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n": typeof types.AdminMessageDocument;
   "\n  query DirectMessage(\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $chatId: String\n    $messageId: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $isAdminList: Boolean\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        chatId: $chatId\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        isAdminList: $isAdminList\n      }\n    ) {\n      isFirstPage\n      chatId\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n": typeof types.DirectMessageDocument;
   "\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n": typeof types.PostDirectMessageDocument;
-  "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n": typeof types.OnDirectMessageDocument;
+  "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...SubscriptionDirectMessage\n    }\n  }\n": typeof types.OnDirectMessageDocument;
   "\n  query ChatDetails($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      ...Chat\n    }\n  }\n": typeof types.ChatDetailsDocument;
   "\n  query ChatUsers($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      userList {\n        _id\n        firstName\n        lastName\n        email\n        displayName\n      }\n    }\n  }\n": typeof types.ChatUsersDocument;
   "\n  mutation StartChat($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n": typeof types.StartChatDocument;
   "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n": typeof types.CheckConversationStatusDocument;
+  "\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n": typeof types.SimpleEventFragmentDoc;
+  "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    shopDataJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.SpaceEventFragmentDoc;
+  "\n  query GetASpaceEvent($spaceEventId: ID!) {\n    getASpaceEvent(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetASpaceEventDocument;
+  "\n  query GetAllSpaceEventsForASpace($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.GetAllSpaceEventsForASpaceDocument;
+  "\n  query GetMySpaceEvents {\n    getMySpaceEvents {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.GetMySpaceEventsDocument;
+  "\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.GetAllSpaceEventSuggestionsDocument;
+  "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugDocument;
+  "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetASpaceEventGlobalDocument;
+  "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugGlobalDocument;
+  "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.SpaceEventCompatFragmentDoc;
+  "\n  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEventCompat\n    }\n  }\n  \n": typeof types.GetASpaceEventGlobalCompatDocument;
+  "\n  query GetSpaceEventBySlugGlobalCompat($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEventCompat\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugGlobalCompatDocument;
+  "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.GetEventRegistrationsGlobalDocument;
+  "\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n": typeof types.GetEventDonationsGlobalDocument;
+  "\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.RegisterForEventGlobalDocument;
+  "\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n": typeof types.DonateToEventGlobalDocument;
+  "\n  mutation EditASpaceEvent($input: EditSpaceEvent!) {\n    editASpaceEvent(input: $input) {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.EditASpaceEventDocument;
+  "\n  mutation DeleteSpaceEvent($spaceEventId: ID!) {\n    deleteSpaceEvent(spaceEventId: $spaceEventId)\n  }\n": typeof types.DeleteSpaceEventDocument;
+  "\n  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {\n    createPaymentIntent(input: $input) {\n      clientSecret\n      paymentIntentId\n    }\n  }\n": typeof types.CreatePaymentIntentDocument;
+  "\n  mutation ConfirmEventAccessGlobal($input: ConfirmEventAccessInput!) {\n    confirmEventAccessGlobal(input: $input) {\n      granted\n      ticketCode\n      eventId\n      type\n      status\n    }\n  }\n": typeof types.ConfirmEventAccessGlobalDocument;
+  "\n  mutation RegisterForEvent($input: EventRegistrationInput!) {\n    registerForEvent(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.RegisterForEventDocument;
+  "\n  mutation DonateToEvent($input: EventDonationInput!) {\n    donateToEvent(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n": typeof types.DonateToEventDocument;
+  "\n  query GetEventRegistrations($eventId: ID!) {\n    getEventRegistrations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.GetEventRegistrationsDocument;
+  "\n  query GetEventDonations($eventId: ID!) {\n    getEventDonations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n": typeof types.GetEventDonationsDocument;
+  "\n  fragment RSVPFormFields on RSVPForm {\n    _id\n    spaceId\n    createdBy\n    title\n    description\n    targetType\n    targetId\n    targetLabel\n    targetDate\n    visibility\n    access\n    status\n    pinned\n    responseCount\n    createdAt\n    updatedAt\n  }\n": typeof types.RsvpFormFieldsFragmentDoc;
+  "\n  fragment RSVPResponseFields on EventRSVP {\n    _id\n    formId\n    userId\n    name\n    status\n    updatedAt\n  }\n": typeof types.RsvpResponseFieldsFragmentDoc;
+  "\n  query GetRSVPForms($spaceId: ID!, $status: RSVPFormStatus) {\n    getRSVPForms(spaceId: $spaceId, status: $status) {\n      ...RSVPFormFields\n    }\n  }\n  \n": typeof types.GetRsvpFormsDocument;
+  "\n  query GetRSVPForm($formId: ID!) {\n    getRSVPForm(formId: $formId) {\n      ...RSVPFormFields\n    }\n  }\n  \n": typeof types.GetRsvpFormDocument;
+  "\n  query GetEventRSVPs($formId: ID!) {\n    getEventRSVPs(formId: $formId) {\n      ...RSVPResponseFields\n    }\n  }\n  \n": typeof types.GetEventRsvPsDocument;
+  "\n  mutation CreateRSVPForm($input: CreateRSVPFormInput!) {\n    createRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n": typeof types.CreateRsvpFormDocument;
+  "\n  mutation UpdateRSVPForm($input: UpdateRSVPFormInput!) {\n    updateRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n": typeof types.UpdateRsvpFormDocument;
+  "\n  mutation DeleteRSVPForm($formId: ID!) {\n    deleteRSVPForm(formId: $formId)\n  }\n": typeof types.DeleteRsvpFormDocument;
+  "\n  mutation UpdateEventRSVP($input: EventRSVPInput!) {\n    updateEventRSVP(input: $input) {\n      ...RSVPResponseFields\n    }\n  }\n  \n": typeof types.UpdateEventRsvpDocument;
+  "\n  query GetEventActivity($input: EventFeedInput!) {\n    getEventActivity(input: $input) {\n      items {\n        _id\n        type\n        actorName\n        actorId\n        message\n        metadata\n        createdAt\n      }\n      nextCursor\n    }\n  }\n": typeof types.GetEventActivityDocument;
+  "\n  query GetHubFeaturedCards($spaceId: ID!, $tenantId: ID!, $userId: ID!) {\n    getHubFeaturedCards(spaceId: $spaceId, tenantId: $tenantId, userId: $userId) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.GetHubFeaturedCardsDocument;
+  "\n  mutation CreateFeaturedCard($input: CreateFeaturedCardInput!) {\n    createFeaturedCard(input: $input) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CreateFeaturedCardDocument;
+  "\n  mutation UpdateFeaturedCard($cardId: ID!, $input: UpdateFeaturedCardInput!) {\n    updateFeaturedCard(cardId: $cardId, input: $input) {\n      _id\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      updatedAt\n    }\n  }\n": typeof types.UpdateFeaturedCardDocument;
+  "\n  mutation DeleteFeaturedCard($cardId: ID!) {\n    deleteFeaturedCard(cardId: $cardId)\n  }\n": typeof types.DeleteFeaturedCardDocument;
+  "\n  mutation DismissFeaturedCard($cardId: ID!, $userId: ID!) {\n    dismissFeaturedCard(cardId: $cardId, userId: $userId)\n  }\n": typeof types.DismissFeaturedCardDocument;
+  "\n  query GetSpaceHubSettings($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n": typeof types.GetSpaceHubSettingsDocument;
+  "\n  mutation SaveHubLayout($spaceId: ID!, $tenantId: ID!, $layout: HubLayoutInput!) {\n    saveHubLayout(spaceId: $spaceId, tenantId: $tenantId, layout: $layout) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n": typeof types.SaveHubLayoutDocument;
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n": typeof types.GetTenantInviteInfoDocument;
   "\n  query GetSpaceInviteInfo($input: GetSpaceInviteInput!) {\n  getSpaceInviteInfo(input: $input) {\n    spaceInvites{\n\t\t\t\t_id\n\t\tuserId{\n\t\t\t_id\n\t\t\temail\n\t\t\tdisplayName\n            firstName\n            lastName\n            image\n\t\t}\n\t\ttenantId\n\t\trole\n\t\tstatus\n\t\tmessage\n\t\tjoinDate\n\t\tcreatedBy{\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\timage\n\t\t\tdisplayName\n\t\t}\n\t\tcreatedAt\n\t}\n    total\n  }\n}\n": typeof types.GetSpaceInviteInfoDocument;
   "\n  mutation WithdrawInvite($input: WithdrawInviteInput!) {\n    withdrawInvite(input: $input)\n  }": typeof types.WithdrawInviteDocument;
@@ -81,13 +140,13 @@ type Documents = {
   "\n  mutation EditAMeetForStream($input: EditMeetStreamInput!) {\n  editAMeetForStream(input: $input){\n  ...MessageMeetup\n  }\n} \n": typeof types.EditAMeetForStreamDocument;
   "\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n": typeof types.RemoveAMeetForStreamDocument;
   "\n query GetAScheduleMeetupInviteList($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      MAYBE\n      NO\n      WAITING\n      YES\n      invited\n    }\n     shelfVersions {\n       _id\n      archiveInfo {\n        _id\n      archiveName\n      archiveType\n        defaultMediaAccess\n        description\n        viewOnly\n        source\n        sourceFrom\n      }\n      settings {\n        archiveAccess\n      }\n    }\n  }\n}\n": typeof types.GetAScheduleMeetupInviteListDocument;
-  "\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n  }\n}\n": typeof types.GetAScheduleMeetupDetailsViewDocument;
+  "\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n    meetStatus\n    isJoinable\n  }\n}\n": typeof types.GetAScheduleMeetupDetailsViewDocument;
   "\n mutation CreateMeetInvite($input: CreateMeetInviteInput!) {\n  createMeetInvite(input: $input) {\n\t\t_id\n\t\tslug\n\t\tmeetId\n\t\tscheduleMeetMembers {\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n  }\n\t\tscheduleMemberAcceptanceChart {\n\t\t\tinvited\n\t\t\tYES\n\t\t\tNO\n\t\t\tMAYBE\n\t\t}\n\t}\n}\n": typeof types.CreateMeetInviteDocument;
   "\nquery GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {\n  getAMeetInfoGlobal(input: $input) {\n    description\n    name\n    scheduleMeetMembers {\n      meetingJoinStatus\n      userId {\n        _id\n        email\n      }\n    }\n     scheduleMessageSetting {\n      date\n      time\n      duration\n      durationUnit\n    }\n  }\n}\n": typeof types.GetAMeetInfoGlobalDocument;
   "\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n": typeof types.UpdateUserMeetingJoinStatusDocument;
   "\nmutation UpdateFirstNameLastNameOfMeetGuest($input: UpdateFirstNameLastNameOfMeetGuest!) {\n  updateFirstNameLastNameOfMeetGuest(input: $input) {\n    _id\n  }\n}\n": typeof types.UpdateFirstNameLastNameOfMeetGuestDocument;
   "\nquery GetAMeetInfoByCode($code: String!) {\n  getAMeetInfoByCode(code: $code) {\n    url\n    meetId\n    description\n    _id\n    name\n  }\n}\n": typeof types.GetAMeetInfoByCodeDocument;
-  "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n": typeof types.GetMeetUpListDocument;
+  "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n      isJoinable\n  }\n}\n": typeof types.GetMeetUpListDocument;
   "\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n": typeof types.SendMessagesToMeetParticipantsDocument;
   "\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  ": typeof types.GetChatIdForAdminMessageDocument;
   "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n": typeof types.AddNewParticipantsToDirectMeetDocument;
@@ -100,6 +159,9 @@ type Documents = {
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n": typeof types.MentionsDocument;
   "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n      disabled\n    }\n  }\n": typeof types.GetUserMentionListDocument;
   "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n": typeof types.OnMentionDocument;
+  "\n  mutation CreateStripeConnectAccount($refreshUrl: String!, $returnUrl: String!) {\n    createStripeConnectAccount(refreshUrl: $refreshUrl, returnUrl: $returnUrl) {\n      accountId\n      onboardingUrl\n    }\n  }\n": typeof types.CreateStripeConnectAccountDocument;
+  "\n  mutation GetStripeConnectOnboardingLink($refreshUrl: String!, $returnUrl: String!) {\n    getStripeConnectOnboardingLink(refreshUrl: $refreshUrl, returnUrl: $returnUrl)\n  }\n": typeof types.GetStripeConnectOnboardingLinkDocument;
+  "\n  mutation GetStripeConnectStatus {\n    getStripeConnectStatus {\n      accountId\n      chargesEnabled\n      payoutsEnabled\n      detailsSubmitted\n      onboardingComplete\n    }\n  }\n": typeof types.GetStripeConnectStatusDocument;
   "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n": typeof types.GetSpaceMuteStatusDocument;
   "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n": typeof types.MuteASpaceDocument;
   "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n": typeof types.LeaveASpaceDocument;
@@ -118,6 +180,12 @@ type Documents = {
   "\n  query Status {\n    getUsersStatus(input: { limit: 100 }) {\n      users\n    }\n  }\n": typeof types.StatusDocument;
   "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n": typeof types.SetUserStatusDocument;
   "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n": typeof types.OnUserActivityDocument;
+  "\n  fragment NotificationBellItemFields on NotificationBellItem {\n    _id\n    type\n    subtype\n    title\n    message\n    timestamp\n    createdAt\n    priority\n    read_status\n    metadata\n    icon\n    link\n    tag\n    badge\n    is_archived\n    isJoinable\n    createdBy {\n      userId\n      displayName\n      image\n    }\n    userList {\n      userId\n      read_status\n      readAt\n    }\n  }\n": typeof types.NotificationBellItemFieldsFragmentDoc;
+  "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n": typeof types.ListNotificationBellDocument;
+  "\n  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {\n    markNotificationBellAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n": typeof types.MarkNotificationBellAsReadDocument;
+  "\n  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {\n    markSingleNotificationAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n": typeof types.MarkSingleNotificationAsReadDocument;
+  "\n  mutation MarkAllNotificationsAsRead {\n    markAllNotificationsAsRead {\n      success\n      modifiedCount\n    }\n  }\n": typeof types.MarkAllNotificationsAsReadDocument;
+  "\n  subscription OnMeetJoinableStatusChanged($tenantId: String!) {\n    onMeetJoinableStatusChanged(tenantId: $tenantId) {\n      tenantId\n      meetId\n      isJoinable\n    }\n  }\n": typeof types.OnMeetJoinableStatusChangedDocument;
   "\n  query GetAllMembers(\n    $spaceId: String!\n    $page: Float!\n    $roomId: String\n    $searchTerm: String\n    $sortBy: FileBundleSortEnum\n    $chatId: String\n    $meetId: String\n    $status: OnlineStatusEnum\n  ) {\n    getAllMembersOfASpace(\n      input: {\n        spaceId: $spaceId\n        page: $page\n        roomId: $roomId\n        limit: 10\n        filter: { searchTerm: $searchTerm, onlineStatus: $status }\n        sortBy: $sortBy\n        chatId: $chatId\n        meetId: $meetId\n      }\n    ) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          phoneNumber\n          location\n          timeZone\n          createdAt\n          isInMeet\n          \n        }\n        roleType\n        postCount\n        isSupervisor\n      }\n      total\n    }\n  }\n": typeof types.GetAllMembersDocument;
   "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n": typeof types.MembersDocument;
   "\n  query UserMessages(\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listSingleUserMessages(\n      input: {\n        limit: 50\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.UserMessagesDocument;
@@ -161,10 +229,31 @@ type Documents = {
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n": typeof types.GetAllMembersOfAContentDocument;
   "\n  query CheckExistenceOfAMediaInShelves(\n    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!\n  ) {\n    checkExistenceOfAMediaInShelves(\n      input: $checkExistenceOfAMediaInShelvesInput2\n    ) {\n      isExists\n      name\n      _id: shelfId\n    }\n  }\n": typeof types.CheckExistenceOfAMediaInShelvesDocument;
   "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n          customThumbnail\n        thumbnail\n        _id\n        }\n        shelfVersion {\n          _id\n        }\n      }\n      nextToken\n      prevToken\n    }\n  }\n": typeof types.ShelfThumbnailsDocument;
-  "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n": typeof types.SpaceFragmentDoc;
+  "\n  mutation CreateProduct($input: CreateProductInput!) {\n    createProduct(input: $input) {\n      _id\n      tenantId\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      printifyProductId\n      printifyShopId\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CreateProductDocument;
+  "\n  mutation UpdateProduct($id: String!, $input: UpdateProductInput!) {\n    updateProduct(id: $id, input: $input) {\n      _id\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      updatedAt\n    }\n  }\n": typeof types.UpdateProductDocument;
+  "\n  mutation ArchiveProduct($id: String!) {\n    archiveProduct(id: $id) {\n      _id\n      status\n      updatedAt\n    }\n  }\n": typeof types.ArchiveProductDocument;
+  "\n  mutation DeleteProduct($id: String!) {\n    deleteProduct(id: $id) {\n      _id\n    }\n  }\n": typeof types.DeleteProductDocument;
+  "\n  mutation AssignProductToSpaces($productId: String!, $spaceIds: [String!]!) {\n    assignProductToSpaces(productId: $productId, spaceIds: $spaceIds) {\n      _id\n      assignedSpaces\n      updatedAt\n    }\n  }\n": typeof types.AssignProductToSpacesDocument;
+  "\n  mutation CreateCampaign($input: CreateCampaignInput!) {\n    createCampaign(input: $input) {\n      _id\n      tenantId\n      spaceId\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      createdAt\n      updatedAt\n    }\n  }\n": typeof types.CreateCampaignDocument;
+  "\n  mutation UpdateCampaign($id: String!, $input: UpdateCampaignInput!) {\n    updateCampaign(id: $id, input: $input) {\n      _id\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      updatedAt\n    }\n  }\n": typeof types.UpdateCampaignDocument;
+  "\n  mutation DeleteCampaign($id: String!) {\n    deleteCampaign(id: $id) {\n      _id\n    }\n  }\n": typeof types.DeleteCampaignDocument;
+  "\n  mutation PublishCampaign($id: String!, $channel: String!, $channelId: String) {\n    publishCampaign(id: $id, channel: $channel, channelId: $channelId) {\n      _id\n      isPublished\n      deployments {\n        _id\n        channel\n        channelId\n        channelLabel\n        deployedAt\n      }\n      updatedAt\n    }\n  }\n": typeof types.PublishCampaignDocument;
+  "\n  mutation CreateOrder($input: CreateOrderInput!) {\n    createOrder(input: $input) {\n      clientSecret\n      paymentIntentId\n      orderId\n    }\n  }\n": typeof types.CreateOrderDocument;
+  "\n  mutation UpdateOrderStatus($orderId: String!, $status: String!) {\n    updateOrderStatus(orderId: $orderId, status: $status) {\n      _id\n      status\n      confirmedAt\n      fulfillmentStatus\n    }\n  }\n": typeof types.UpdateOrderStatusDocument;
+  "\n  mutation ConfirmOrderGlobal($paymentIntentId: String!) {\n    confirmOrderGlobal(paymentIntentId: $paymentIntentId) {\n      orderId\n      status\n      fulfillmentStatus\n      items {\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n    }\n  }\n": typeof types.ConfirmOrderGlobalDocument;
+  "\n  query GetHubOrders($tenantId: String!, $status: String, $fulfillmentStatus: String) {\n    getHubOrders(tenantId: $tenantId, status: $status, fulfillmentStatus: $fulfillmentStatus) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n": typeof types.GetHubOrdersDocument;
+  "\n  query GetOrderDetail($orderId: String!) {\n    getOrderDetail(orderId: $orderId) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        ticketTierId\n        ticketTierName\n        productId\n        productName\n        variantId\n        variantLabel\n        fulfillmentType\n        printifyProductId\n        printifyVariantId\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      platformFee\n      shippingAddress {\n        name\n        line1\n        line2\n        city\n        state\n        zip\n        country\n      }\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n": typeof types.GetOrderDetailDocument;
+  "\n  mutation ConnectPrintify($tenantId: String!, $apiKey: String!, $shopId: String!) {\n    connectPrintify(tenantId: $tenantId, apiKey: $apiKey, shopId: $shopId)\n  }\n": typeof types.ConnectPrintifyDocument;
+  "\n  mutation ImportPrintifyProducts($tenantId: String!, $spaceId: String, $printifyProductIds: [String!]!) {\n    importPrintifyProducts(tenantId: $tenantId, spaceId: $spaceId, printifyProductIds: $printifyProductIds) {\n      _id\n      name\n      fulfillmentType\n      status\n      images\n      basePrice\n      variants {\n        id\n        label\n        price\n        isAvailable\n      }\n    }\n  }\n": typeof types.ImportPrintifyProductsDocument;
+  "\n  mutation TriggerPrintifyOrder($orderId: String!) {\n    triggerPrintifyOrder(orderId: $orderId)\n  }\n": typeof types.TriggerPrintifyOrderDocument;
+  "\n  query GetPrintifyShops($tenantId: String!) {\n    getPrintifyShops(tenantId: $tenantId) {\n      id\n      title\n    }\n  }\n": typeof types.GetPrintifyShopsDocument;
+  "\n  query GetPrintifyCatalog($tenantId: String!, $shopId: String!, $page: Int, $limit: Int) {\n    getPrintifyCatalog(tenantId: $tenantId, shopId: $shopId, page: $page, limit: $limit) {\n      printifyProductId\n      title\n      description\n      images\n      variants {\n        printifyVariantId\n        title\n        price\n      }\n    }\n  }\n": typeof types.GetPrintifyCatalogDocument;
+  "\n  mutation RecordCampaignView($input: RecordCampaignViewInput!) {\n    recordCampaignView(input: $input) {\n      campaignId\n      sourceType\n      createdAt\n    }\n  }\n": typeof types.RecordCampaignViewDocument;
+  "\n  query GetCampaignViews($campaignId: String!) {\n    getCampaignViews(campaignId: $campaignId) {\n      campaignId\n      userId\n      sourceType\n      sourceId\n      ref\n      createdAt\n    }\n  }\n": typeof types.GetCampaignViewsDocument;
+  "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n    bannerOverlayEnabled\n    bannerOverlayOpacity\n    bannerOverlayDirection\n    bannerTitleVisible\n  }\n": typeof types.SpaceFragmentDoc;
   "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n": typeof types.SpaceDiscoveryFragmentDoc;
-  "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n": typeof types.SpaceDocument;
-  "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n": typeof types.GetASpaceGlobalDocument;
+  "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n": typeof types.SpaceDocument;
+  "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n": typeof types.GetASpaceGlobalDocument;
   "\n  query GlobalSpaces($input: GetSpaceInput!) {\n    getAllSpacesGlobal(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n": typeof types.GlobalSpacesDocument;
   "\n  query GlobalUserSpaces($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n": typeof types.GlobalUserSpacesDocument;
   "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n        description\n      }\n      }\n    }\n  }\n": typeof types.GetAllRecentSpacesDocument;
@@ -225,7 +314,7 @@ type Documents = {
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
   "\n  query TenantMetaInfo($tenantId: String!) {\n  getATenantByTenantIdGlobal(tenantId: $tenantId) {\n    tenantName\n    description\n    logo\n  }\n}\n": typeof types.TenantMetaInfoDocument;
   "\n query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {\n  getEntitiesMetaInfoGlobal(input: $input) {\n      tenantInfo {\n      tenantName\n      description\n        primaryColor\n        logo\n        hubCover\n        banner\n      }\n    spaceInfo {\n      name\n      description\n      discoveryImage\n    }\n     roomInfo {\n      _id\n      slug\n      name\n      discoveryImage\n      description\n    }\n    meetInfo {\n      meetId\n      name\n      description\n      meetupType\n    }\n  }\n}\n": typeof types.GetEntitiesMetaInfoGlobalDocument;
-  "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n    }\n  }\n": typeof types.GetATenantByTenantIdDocument;
+  "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n      stripeAccountId\n      stripeAccountStatus\n      stripeChargesEnabled\n      stripePayoutsEnabled\n      stripeDetailsSubmitted\n      stripeOnboardingComplete\n    }\n  }\n": typeof types.GetATenantByTenantIdDocument;
   "\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n": typeof types.TenantSummaryDocument;
   "\n  mutation EditATenant($input: EditTenant!) {\n    editATenant(input: $input) {\n      _id\n    }\n  }\n": typeof types.EditATenantDocument;
   "\n  query ListUserTenantInfo($email: String!) {\n  listUserTenantInfo(email: $email) {\n    _id\n    banner\n    description\n    lastVisit\n    logo\n    tenantId\n    tenantName\n    tenantPackage\n    totalMembers\n    userRole\n  }\n}\n": typeof types.ListUserTenantInfoDocument;
@@ -236,20 +325,22 @@ type Documents = {
   "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n    isAlreadyIncluded\n  }\n}\n": typeof types.GetSupervisorsForSpaceInviteListDocument;
   "\nmutation RemoveSupervisors($input: RemoveSupervisors!) {\n  removeSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}\n": typeof types.RemoveSupervisorsDocument;
   "\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n": typeof types.TenantEditThemeDocument;
+  "\n  mutation DisconnectStripeConnect {\n    disconnectStripeConnect {\n      success\n    }\n  }\n": typeof types.DisconnectStripeConnectDocument;
   "\n  query SpaceTree {\n    getSpaceTree {\n      _id\n      name\n      slug\n      spaceType\n      membersCount\n      hubSettingInfo {\n        settings {\n          spaceAccess\n        }\n      }\n      children {\n        _id\n        name\n        slug\n        membersCount\n        hubSettingInfo {\n          _id\n          settings{\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n": typeof types.SpaceTreeDocument;
-  "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.SpaceMessageDocument;
+  "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n    $channelId: ID\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n        channelId: $channelId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.SpaceMessageDocument;
   "\n  query SpaceMessageGlobal(\n    $tenantId: String!\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpaceGlobal(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        tenantId: $tenantId\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.SpaceMessageGlobalDocument;
-  "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n": typeof types.OnSpaceMessageDocument;
-  "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n": typeof types.OnHubMessageDocument;
+  "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n": typeof types.OnSpaceMessageDocument;
+  "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n": typeof types.OnHubMessageDocument;
+  "\n  subscription OnRoomMessage($space: String!, $room: String!) {\n    onCreateMessageByRoom(space: $space, room: $room) {\n      ...SubscriptionMessage\n    }\n  }\n": typeof types.OnRoomMessageDocument;
   "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n": typeof types.GetMessageIdFromMediaIdDocument;
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n": typeof types.CreatePostDocument;
   "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n": typeof types.EditPostDocument;
   "\n  mutation DeleteAMessage($messageId: String!) {\n    deleteAMessage(messageId: $messageId)\n  }\n": typeof types.DeleteAMessageDocument;
   "\n  mutation ToggleReaction($input: AddEmojiInput!) {\n    toggleReaction: addEmojis(input: $input)\n  }\n": typeof types.ToggleReactionDocument;
   "\n  query SearchMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $mediaType: MediaTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        filter: {\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          mediaType: $mediaType\n        }\n      }\n    ) {\n      items {\n        _id\n        content\n        createdAt\n        senderInfo {\n          _id\n          firstName\n          lastName\n          displayName\n          image\n        }\n      }\n    }\n  }\n": typeof types.SearchMessageDocument;
-  "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n": typeof types.MessageFragmentFragmentDoc;
-  "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n": typeof types.EmojiFragmentFragmentDoc;
-  "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n  }\n": typeof types.MeetupFragmentFragmentDoc;
+  "\n  fragment SubscriptionMessage on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers {\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n": typeof types.SubscriptionMessageFragmentDoc;
+  "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    emojiCount\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n        lastName\n      }\n    }\n  }\n": typeof types.EmojiFragmentFragmentDoc;
+  "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n      isJoinable\n  }\n": typeof types.MeetupFragmentFragmentDoc;
   "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n      isInMeet\n    }\n  }\n": typeof types.UserDocument;
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n": typeof types.IdentifyUserDocument;
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": typeof types.UpdateUserDocument;
@@ -277,6 +368,30 @@ type Documents = {
   "mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}": typeof types.UpdateAdminSettingsDocument;
 };
 const documents: Documents = {
+  "\n  query GetSpaceAlbum($spaceId: ID!) {\n    getSpaceAlbum(spaceId: $spaceId) {\n      spaceId\n      tenantId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n    }\n  }\n":
+    types.GetSpaceAlbumDocument,
+  "\n  mutation AddPhotosToAlbum($spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToAlbum(spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n":
+    types.AddPhotosToAlbumDocument,
+  "\n  mutation DeletePhoto($photoId: ID!) {\n    deletePhoto(photoId: $photoId)\n  }\n":
+    types.DeletePhotoDocument,
+  "\n  mutation AddPhotosToGallery($galleryId: ID!, $spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToGallery(galleryId: $galleryId, spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n":
+    types.AddPhotosToGalleryDocument,
+  "\n  mutation AddGalleryPhotoToAlbum($photoId: ID!, $spaceId: ID!, $tenantId: ID!) {\n    addGalleryPhotoToAlbum(photoId: $photoId, spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n":
+    types.AddGalleryPhotoToAlbumDocument,
+  "\n  mutation AddAlbumPhotoToGallery($photoId: ID!, $galleryId: ID!) {\n    addAlbumPhotoToGallery(photoId: $photoId, galleryId: $galleryId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n":
+    types.AddAlbumPhotoToGalleryDocument,
+  "\n  mutation CreateGallery(\n    $spaceId: ID!\n    $tenantId: ID!\n    $name: String!\n    $description: String\n    $coverPhotoId: ID\n  ) {\n    createGallery(\n      spaceId: $spaceId\n      tenantId: $tenantId\n      name: $name\n      description: $description\n      coverPhotoId: $coverPhotoId\n    ) {\n      _id\n      spaceId\n      tenantId\n      name\n      description\n      coverPhotoId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n      isPublished\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.CreateGalleryDocument,
+  "\n  mutation DeleteGallery($galleryId: ID!) {\n    deleteGallery(galleryId: $galleryId)\n  }\n":
+    types.DeleteGalleryDocument,
+  "\n  mutation UpdatePhoto($photoId: ID!, $input: UpdatePhotoInput!) {\n    updatePhoto(photoId: $photoId, input: $input) {\n      _id\n      url\n      caption\n      description\n      tags\n      status\n    }\n  }\n":
+    types.UpdatePhotoDocument,
+  "\n  mutation RecordGalleryView($input: RecordGalleryViewInput!) {\n    recordGalleryView(input: $input) {\n      galleryId\n      sourceType\n      viewedAt\n    }\n  }\n":
+    types.RecordGalleryViewDocument,
+  "\n  query GetGalleryViews($galleryId: ID!) {\n    getGalleryViews(galleryId: $galleryId) {\n      galleryId\n      userId\n      sourceType\n      ref\n      viewedAt\n    }\n  }\n":
+    types.GetGalleryViewsDocument,
+  "\n  mutation PublishGallery($galleryId: ID!, $isPublished: Boolean!) {\n    publishGallery(galleryId: $galleryId, isPublished: $isPublished) {\n      _id\n      name\n      isPublished\n      updatedAt\n    }\n  }\n":
+    types.PublishGalleryDocument,
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n":
     types.BreadcrumbDocument,
   "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n    installedAt\n  }\n":
@@ -325,6 +440,18 @@ const documents: Documents = {
     types.PublishBlogForHubDocument,
   "\n  query BlogStatus($input: GetAllSpaceBlogInput!) {\n    getBlogStatusInfo(input: $input) {\n      draftCount\n      publishedCount\n      scheduleCount\n    }\n  }\n":
     types.BlogStatusDocument,
+  "\n  fragment DMEmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n":
+    types.DmEmojiUpdateFragmentDoc,
+  "\n  fragment EmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n":
+    types.EmojiUpdateFragmentDoc,
+  "\n  query GetSpaceChannels($spaceId: ID!, $tenantId: ID!) {\n    getSpaceChannels(spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.GetSpaceChannelsDocument,
+  "\n  mutation CreateChannel($input: CreateChannelInput!) {\n    createChannel(input: $input) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.CreateChannelDocument,
+  "\n  mutation UpdateChannel($channelId: ID!, $input: UpdateChannelInput!) {\n    updateChannel(channelId: $channelId, input: $input) {\n      _id\n      name\n      slug\n      description\n      updatedAt\n    }\n  }\n":
+    types.UpdateChannelDocument,
+  "\n  mutation DeleteChannel($channelId: ID!) {\n    deleteChannel(channelId: $channelId)\n  }\n":
+    types.DeleteChannelDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
@@ -369,8 +496,8 @@ const documents: Documents = {
     types.GetContentDocument,
   "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n      email\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n":
     types.ChatFragmentDoc,
-  "\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n":
-    types.DirectMessageFragmentFragmentDoc,
+  "\n  fragment SubscriptionDirectMessage on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n":
+    types.SubscriptionDirectMessageFragmentDoc,
   "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        ...Conversation\n      }\n    }\n  }\n":
     types.DirectConversationsDocument,
   "\n  subscription OnCreateDirectMessages(\n    $tenantId: String!\n    $receiverId: String!\n  ) {\n    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {\n      ...Conversation\n    }\n  }\n":
@@ -381,7 +508,7 @@ const documents: Documents = {
     types.DirectMessageDocument,
   "\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n":
     types.PostDirectMessageDocument,
-  "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n":
+  "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...SubscriptionDirectMessage\n    }\n  }\n":
     types.OnDirectMessageDocument,
   "\n  query ChatDetails($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      ...Chat\n    }\n  }\n":
     types.ChatDetailsDocument,
@@ -391,6 +518,88 @@ const documents: Documents = {
     types.StartChatDocument,
   "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n":
     types.CheckConversationStatusDocument,
+  "\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n":
+    types.SimpleEventFragmentDoc,
+  "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    shopDataJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n":
+    types.SpaceEventFragmentDoc,
+  "\n  query GetASpaceEvent($spaceEventId: ID!) {\n    getASpaceEvent(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetASpaceEventDocument,
+  "\n  query GetAllSpaceEventsForASpace($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...SimpleEvent\n    }\n  }\n  \n":
+    types.GetAllSpaceEventsForASpaceDocument,
+  "\n  query GetMySpaceEvents {\n    getMySpaceEvents {\n      ...SimpleEvent\n    }\n  }\n  \n":
+    types.GetMySpaceEventsDocument,
+  "\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n":
+    types.GetAllSpaceEventSuggestionsDocument,
+  "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetSpaceEventBySlugDocument,
+  "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetASpaceEventGlobalDocument,
+  "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetSpaceEventBySlugGlobalDocument,
+  "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n":
+    types.SpaceEventCompatFragmentDoc,
+  "\n  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEventCompat\n    }\n  }\n  \n":
+    types.GetASpaceEventGlobalCompatDocument,
+  "\n  query GetSpaceEventBySlugGlobalCompat($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEventCompat\n    }\n  }\n  \n":
+    types.GetSpaceEventBySlugGlobalCompatDocument,
+  "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n":
+    types.GetEventRegistrationsGlobalDocument,
+  "\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n":
+    types.GetEventDonationsGlobalDocument,
+  "\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n":
+    types.RegisterForEventGlobalDocument,
+  "\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n":
+    types.DonateToEventGlobalDocument,
+  "\n  mutation EditASpaceEvent($input: EditSpaceEvent!) {\n    editASpaceEvent(input: $input) {\n      ...SimpleEvent\n    }\n  }\n  \n":
+    types.EditASpaceEventDocument,
+  "\n  mutation DeleteSpaceEvent($spaceEventId: ID!) {\n    deleteSpaceEvent(spaceEventId: $spaceEventId)\n  }\n":
+    types.DeleteSpaceEventDocument,
+  "\n  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {\n    createPaymentIntent(input: $input) {\n      clientSecret\n      paymentIntentId\n    }\n  }\n":
+    types.CreatePaymentIntentDocument,
+  "\n  mutation ConfirmEventAccessGlobal($input: ConfirmEventAccessInput!) {\n    confirmEventAccessGlobal(input: $input) {\n      granted\n      ticketCode\n      eventId\n      type\n      status\n    }\n  }\n":
+    types.ConfirmEventAccessGlobalDocument,
+  "\n  mutation RegisterForEvent($input: EventRegistrationInput!) {\n    registerForEvent(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n":
+    types.RegisterForEventDocument,
+  "\n  mutation DonateToEvent($input: EventDonationInput!) {\n    donateToEvent(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n":
+    types.DonateToEventDocument,
+  "\n  query GetEventRegistrations($eventId: ID!) {\n    getEventRegistrations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n":
+    types.GetEventRegistrationsDocument,
+  "\n  query GetEventDonations($eventId: ID!) {\n    getEventDonations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n":
+    types.GetEventDonationsDocument,
+  "\n  fragment RSVPFormFields on RSVPForm {\n    _id\n    spaceId\n    createdBy\n    title\n    description\n    targetType\n    targetId\n    targetLabel\n    targetDate\n    visibility\n    access\n    status\n    pinned\n    responseCount\n    createdAt\n    updatedAt\n  }\n":
+    types.RsvpFormFieldsFragmentDoc,
+  "\n  fragment RSVPResponseFields on EventRSVP {\n    _id\n    formId\n    userId\n    name\n    status\n    updatedAt\n  }\n":
+    types.RsvpResponseFieldsFragmentDoc,
+  "\n  query GetRSVPForms($spaceId: ID!, $status: RSVPFormStatus) {\n    getRSVPForms(spaceId: $spaceId, status: $status) {\n      ...RSVPFormFields\n    }\n  }\n  \n":
+    types.GetRsvpFormsDocument,
+  "\n  query GetRSVPForm($formId: ID!) {\n    getRSVPForm(formId: $formId) {\n      ...RSVPFormFields\n    }\n  }\n  \n":
+    types.GetRsvpFormDocument,
+  "\n  query GetEventRSVPs($formId: ID!) {\n    getEventRSVPs(formId: $formId) {\n      ...RSVPResponseFields\n    }\n  }\n  \n":
+    types.GetEventRsvPsDocument,
+  "\n  mutation CreateRSVPForm($input: CreateRSVPFormInput!) {\n    createRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n":
+    types.CreateRsvpFormDocument,
+  "\n  mutation UpdateRSVPForm($input: UpdateRSVPFormInput!) {\n    updateRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n":
+    types.UpdateRsvpFormDocument,
+  "\n  mutation DeleteRSVPForm($formId: ID!) {\n    deleteRSVPForm(formId: $formId)\n  }\n":
+    types.DeleteRsvpFormDocument,
+  "\n  mutation UpdateEventRSVP($input: EventRSVPInput!) {\n    updateEventRSVP(input: $input) {\n      ...RSVPResponseFields\n    }\n  }\n  \n":
+    types.UpdateEventRsvpDocument,
+  "\n  query GetEventActivity($input: EventFeedInput!) {\n    getEventActivity(input: $input) {\n      items {\n        _id\n        type\n        actorName\n        actorId\n        message\n        metadata\n        createdAt\n      }\n      nextCursor\n    }\n  }\n":
+    types.GetEventActivityDocument,
+  "\n  query GetHubFeaturedCards($spaceId: ID!, $tenantId: ID!, $userId: ID!) {\n    getHubFeaturedCards(spaceId: $spaceId, tenantId: $tenantId, userId: $userId) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.GetHubFeaturedCardsDocument,
+  "\n  mutation CreateFeaturedCard($input: CreateFeaturedCardInput!) {\n    createFeaturedCard(input: $input) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.CreateFeaturedCardDocument,
+  "\n  mutation UpdateFeaturedCard($cardId: ID!, $input: UpdateFeaturedCardInput!) {\n    updateFeaturedCard(cardId: $cardId, input: $input) {\n      _id\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      updatedAt\n    }\n  }\n":
+    types.UpdateFeaturedCardDocument,
+  "\n  mutation DeleteFeaturedCard($cardId: ID!) {\n    deleteFeaturedCard(cardId: $cardId)\n  }\n":
+    types.DeleteFeaturedCardDocument,
+  "\n  mutation DismissFeaturedCard($cardId: ID!, $userId: ID!) {\n    dismissFeaturedCard(cardId: $cardId, userId: $userId)\n  }\n":
+    types.DismissFeaturedCardDocument,
+  "\n  query GetSpaceHubSettings($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n":
+    types.GetSpaceHubSettingsDocument,
+  "\n  mutation SaveHubLayout($spaceId: ID!, $tenantId: ID!, $layout: HubLayoutInput!) {\n    saveHubLayout(spaceId: $spaceId, tenantId: $tenantId, layout: $layout) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n":
+    types.SaveHubLayoutDocument,
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n":
     types.GetTenantInviteInfoDocument,
   "\n  query GetSpaceInviteInfo($input: GetSpaceInviteInput!) {\n  getSpaceInviteInfo(input: $input) {\n    spaceInvites{\n\t\t\t\t_id\n\t\tuserId{\n\t\t\t_id\n\t\t\temail\n\t\t\tdisplayName\n            firstName\n            lastName\n            image\n\t\t}\n\t\ttenantId\n\t\trole\n\t\tstatus\n\t\tmessage\n\t\tjoinDate\n\t\tcreatedBy{\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\timage\n\t\t\tdisplayName\n\t\t}\n\t\tcreatedAt\n\t}\n    total\n  }\n}\n":
@@ -411,7 +620,7 @@ const documents: Documents = {
     types.RemoveAMeetForStreamDocument,
   "\n query GetAScheduleMeetupInviteList($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      MAYBE\n      NO\n      WAITING\n      YES\n      invited\n    }\n     shelfVersions {\n       _id\n      archiveInfo {\n        _id\n      archiveName\n      archiveType\n        defaultMediaAccess\n        description\n        viewOnly\n        source\n        sourceFrom\n      }\n      settings {\n        archiveAccess\n      }\n    }\n  }\n}\n":
     types.GetAScheduleMeetupInviteListDocument,
-  "\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n  }\n}\n":
+  "\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n    meetStatus\n    isJoinable\n  }\n}\n":
     types.GetAScheduleMeetupDetailsViewDocument,
   "\n mutation CreateMeetInvite($input: CreateMeetInviteInput!) {\n  createMeetInvite(input: $input) {\n\t\t_id\n\t\tslug\n\t\tmeetId\n\t\tscheduleMeetMembers {\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n  }\n\t\tscheduleMemberAcceptanceChart {\n\t\t\tinvited\n\t\t\tYES\n\t\t\tNO\n\t\t\tMAYBE\n\t\t}\n\t}\n}\n":
     types.CreateMeetInviteDocument,
@@ -423,7 +632,7 @@ const documents: Documents = {
     types.UpdateFirstNameLastNameOfMeetGuestDocument,
   "\nquery GetAMeetInfoByCode($code: String!) {\n  getAMeetInfoByCode(code: $code) {\n    url\n    meetId\n    description\n    _id\n    name\n  }\n}\n":
     types.GetAMeetInfoByCodeDocument,
-  "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n":
+  "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n      isJoinable\n  }\n}\n":
     types.GetMeetUpListDocument,
   "\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n":
     types.SendMessagesToMeetParticipantsDocument,
@@ -449,6 +658,12 @@ const documents: Documents = {
     types.GetUserMentionListDocument,
   "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n":
     types.OnMentionDocument,
+  "\n  mutation CreateStripeConnectAccount($refreshUrl: String!, $returnUrl: String!) {\n    createStripeConnectAccount(refreshUrl: $refreshUrl, returnUrl: $returnUrl) {\n      accountId\n      onboardingUrl\n    }\n  }\n":
+    types.CreateStripeConnectAccountDocument,
+  "\n  mutation GetStripeConnectOnboardingLink($refreshUrl: String!, $returnUrl: String!) {\n    getStripeConnectOnboardingLink(refreshUrl: $refreshUrl, returnUrl: $returnUrl)\n  }\n":
+    types.GetStripeConnectOnboardingLinkDocument,
+  "\n  mutation GetStripeConnectStatus {\n    getStripeConnectStatus {\n      accountId\n      chargesEnabled\n      payoutsEnabled\n      detailsSubmitted\n      onboardingComplete\n    }\n  }\n":
+    types.GetStripeConnectStatusDocument,
   "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n":
     types.GetSpaceMuteStatusDocument,
   "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n":
@@ -485,6 +700,18 @@ const documents: Documents = {
     types.SetUserStatusDocument,
   "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n":
     types.OnUserActivityDocument,
+  "\n  fragment NotificationBellItemFields on NotificationBellItem {\n    _id\n    type\n    subtype\n    title\n    message\n    timestamp\n    createdAt\n    priority\n    read_status\n    metadata\n    icon\n    link\n    tag\n    badge\n    is_archived\n    isJoinable\n    createdBy {\n      userId\n      displayName\n      image\n    }\n    userList {\n      userId\n      read_status\n      readAt\n    }\n  }\n":
+    types.NotificationBellItemFieldsFragmentDoc,
+  "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n":
+    types.ListNotificationBellDocument,
+  "\n  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {\n    markNotificationBellAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n":
+    types.MarkNotificationBellAsReadDocument,
+  "\n  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {\n    markSingleNotificationAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n":
+    types.MarkSingleNotificationAsReadDocument,
+  "\n  mutation MarkAllNotificationsAsRead {\n    markAllNotificationsAsRead {\n      success\n      modifiedCount\n    }\n  }\n":
+    types.MarkAllNotificationsAsReadDocument,
+  "\n  subscription OnMeetJoinableStatusChanged($tenantId: String!) {\n    onMeetJoinableStatusChanged(tenantId: $tenantId) {\n      tenantId\n      meetId\n      isJoinable\n    }\n  }\n":
+    types.OnMeetJoinableStatusChangedDocument,
   "\n  query GetAllMembers(\n    $spaceId: String!\n    $page: Float!\n    $roomId: String\n    $searchTerm: String\n    $sortBy: FileBundleSortEnum\n    $chatId: String\n    $meetId: String\n    $status: OnlineStatusEnum\n  ) {\n    getAllMembersOfASpace(\n      input: {\n        spaceId: $spaceId\n        page: $page\n        roomId: $roomId\n        limit: 10\n        filter: { searchTerm: $searchTerm, onlineStatus: $status }\n        sortBy: $sortBy\n        chatId: $chatId\n        meetId: $meetId\n      }\n    ) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          phoneNumber\n          location\n          timeZone\n          createdAt\n          isInMeet\n          \n        }\n        roleType\n        postCount\n        isSupervisor\n      }\n      total\n    }\n  }\n":
     types.GetAllMembersDocument,
   "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n":
@@ -571,13 +798,55 @@ const documents: Documents = {
     types.CheckExistenceOfAMediaInShelvesDocument,
   "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n          customThumbnail\n        thumbnail\n        _id\n        }\n        shelfVersion {\n          _id\n        }\n      }\n      nextToken\n      prevToken\n    }\n  }\n":
     types.ShelfThumbnailsDocument,
-  "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n":
+  "\n  mutation CreateProduct($input: CreateProductInput!) {\n    createProduct(input: $input) {\n      _id\n      tenantId\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      printifyProductId\n      printifyShopId\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.CreateProductDocument,
+  "\n  mutation UpdateProduct($id: String!, $input: UpdateProductInput!) {\n    updateProduct(id: $id, input: $input) {\n      _id\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      updatedAt\n    }\n  }\n":
+    types.UpdateProductDocument,
+  "\n  mutation ArchiveProduct($id: String!) {\n    archiveProduct(id: $id) {\n      _id\n      status\n      updatedAt\n    }\n  }\n":
+    types.ArchiveProductDocument,
+  "\n  mutation DeleteProduct($id: String!) {\n    deleteProduct(id: $id) {\n      _id\n    }\n  }\n":
+    types.DeleteProductDocument,
+  "\n  mutation AssignProductToSpaces($productId: String!, $spaceIds: [String!]!) {\n    assignProductToSpaces(productId: $productId, spaceIds: $spaceIds) {\n      _id\n      assignedSpaces\n      updatedAt\n    }\n  }\n":
+    types.AssignProductToSpacesDocument,
+  "\n  mutation CreateCampaign($input: CreateCampaignInput!) {\n    createCampaign(input: $input) {\n      _id\n      tenantId\n      spaceId\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      createdAt\n      updatedAt\n    }\n  }\n":
+    types.CreateCampaignDocument,
+  "\n  mutation UpdateCampaign($id: String!, $input: UpdateCampaignInput!) {\n    updateCampaign(id: $id, input: $input) {\n      _id\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      updatedAt\n    }\n  }\n":
+    types.UpdateCampaignDocument,
+  "\n  mutation DeleteCampaign($id: String!) {\n    deleteCampaign(id: $id) {\n      _id\n    }\n  }\n":
+    types.DeleteCampaignDocument,
+  "\n  mutation PublishCampaign($id: String!, $channel: String!, $channelId: String) {\n    publishCampaign(id: $id, channel: $channel, channelId: $channelId) {\n      _id\n      isPublished\n      deployments {\n        _id\n        channel\n        channelId\n        channelLabel\n        deployedAt\n      }\n      updatedAt\n    }\n  }\n":
+    types.PublishCampaignDocument,
+  "\n  mutation CreateOrder($input: CreateOrderInput!) {\n    createOrder(input: $input) {\n      clientSecret\n      paymentIntentId\n      orderId\n    }\n  }\n":
+    types.CreateOrderDocument,
+  "\n  mutation UpdateOrderStatus($orderId: String!, $status: String!) {\n    updateOrderStatus(orderId: $orderId, status: $status) {\n      _id\n      status\n      confirmedAt\n      fulfillmentStatus\n    }\n  }\n":
+    types.UpdateOrderStatusDocument,
+  "\n  mutation ConfirmOrderGlobal($paymentIntentId: String!) {\n    confirmOrderGlobal(paymentIntentId: $paymentIntentId) {\n      orderId\n      status\n      fulfillmentStatus\n      items {\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n    }\n  }\n":
+    types.ConfirmOrderGlobalDocument,
+  "\n  query GetHubOrders($tenantId: String!, $status: String, $fulfillmentStatus: String) {\n    getHubOrders(tenantId: $tenantId, status: $status, fulfillmentStatus: $fulfillmentStatus) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n":
+    types.GetHubOrdersDocument,
+  "\n  query GetOrderDetail($orderId: String!) {\n    getOrderDetail(orderId: $orderId) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        ticketTierId\n        ticketTierName\n        productId\n        productName\n        variantId\n        variantLabel\n        fulfillmentType\n        printifyProductId\n        printifyVariantId\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      platformFee\n      shippingAddress {\n        name\n        line1\n        line2\n        city\n        state\n        zip\n        country\n      }\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n":
+    types.GetOrderDetailDocument,
+  "\n  mutation ConnectPrintify($tenantId: String!, $apiKey: String!, $shopId: String!) {\n    connectPrintify(tenantId: $tenantId, apiKey: $apiKey, shopId: $shopId)\n  }\n":
+    types.ConnectPrintifyDocument,
+  "\n  mutation ImportPrintifyProducts($tenantId: String!, $spaceId: String, $printifyProductIds: [String!]!) {\n    importPrintifyProducts(tenantId: $tenantId, spaceId: $spaceId, printifyProductIds: $printifyProductIds) {\n      _id\n      name\n      fulfillmentType\n      status\n      images\n      basePrice\n      variants {\n        id\n        label\n        price\n        isAvailable\n      }\n    }\n  }\n":
+    types.ImportPrintifyProductsDocument,
+  "\n  mutation TriggerPrintifyOrder($orderId: String!) {\n    triggerPrintifyOrder(orderId: $orderId)\n  }\n":
+    types.TriggerPrintifyOrderDocument,
+  "\n  query GetPrintifyShops($tenantId: String!) {\n    getPrintifyShops(tenantId: $tenantId) {\n      id\n      title\n    }\n  }\n":
+    types.GetPrintifyShopsDocument,
+  "\n  query GetPrintifyCatalog($tenantId: String!, $shopId: String!, $page: Int, $limit: Int) {\n    getPrintifyCatalog(tenantId: $tenantId, shopId: $shopId, page: $page, limit: $limit) {\n      printifyProductId\n      title\n      description\n      images\n      variants {\n        printifyVariantId\n        title\n        price\n      }\n    }\n  }\n":
+    types.GetPrintifyCatalogDocument,
+  "\n  mutation RecordCampaignView($input: RecordCampaignViewInput!) {\n    recordCampaignView(input: $input) {\n      campaignId\n      sourceType\n      createdAt\n    }\n  }\n":
+    types.RecordCampaignViewDocument,
+  "\n  query GetCampaignViews($campaignId: String!) {\n    getCampaignViews(campaignId: $campaignId) {\n      campaignId\n      userId\n      sourceType\n      sourceId\n      ref\n      createdAt\n    }\n  }\n":
+    types.GetCampaignViewsDocument,
+  "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n    bannerOverlayEnabled\n    bannerOverlayOpacity\n    bannerOverlayDirection\n    bannerTitleVisible\n  }\n":
     types.SpaceFragmentDoc,
   "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n":
     types.SpaceDiscoveryFragmentDoc,
-  "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n":
+  "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n":
     types.SpaceDocument,
-  "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n":
+  "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n":
     types.GetASpaceGlobalDocument,
   "\n  query GlobalSpaces($input: GetSpaceInput!) {\n    getAllSpacesGlobal(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n":
     types.GlobalSpacesDocument,
@@ -699,7 +968,7 @@ const documents: Documents = {
     types.TenantMetaInfoDocument,
   "\n query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {\n  getEntitiesMetaInfoGlobal(input: $input) {\n      tenantInfo {\n      tenantName\n      description\n        primaryColor\n        logo\n        hubCover\n        banner\n      }\n    spaceInfo {\n      name\n      description\n      discoveryImage\n    }\n     roomInfo {\n      _id\n      slug\n      name\n      discoveryImage\n      description\n    }\n    meetInfo {\n      meetId\n      name\n      description\n      meetupType\n    }\n  }\n}\n":
     types.GetEntitiesMetaInfoGlobalDocument,
-  "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n    }\n  }\n":
+  "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n      stripeAccountId\n      stripeAccountStatus\n      stripeChargesEnabled\n      stripePayoutsEnabled\n      stripeDetailsSubmitted\n      stripeOnboardingComplete\n    }\n  }\n":
     types.GetATenantByTenantIdDocument,
   "\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n":
     types.TenantSummaryDocument,
@@ -721,16 +990,20 @@ const documents: Documents = {
     types.RemoveSupervisorsDocument,
   "\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n":
     types.TenantEditThemeDocument,
+  "\n  mutation DisconnectStripeConnect {\n    disconnectStripeConnect {\n      success\n    }\n  }\n":
+    types.DisconnectStripeConnectDocument,
   "\n  query SpaceTree {\n    getSpaceTree {\n      _id\n      name\n      slug\n      spaceType\n      membersCount\n      hubSettingInfo {\n        settings {\n          spaceAccess\n        }\n      }\n      children {\n        _id\n        name\n        slug\n        membersCount\n        hubSettingInfo {\n          _id\n          settings{\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n":
     types.SpaceTreeDocument,
-  "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n":
+  "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n    $channelId: ID\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n        channelId: $channelId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  query SpaceMessageGlobal(\n    $tenantId: String!\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpaceGlobal(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        tenantId: $tenantId\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageGlobalDocument,
-  "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
+  "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n":
     types.OnSpaceMessageDocument,
-  "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
+  "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n":
     types.OnHubMessageDocument,
+  "\n  subscription OnRoomMessage($space: String!, $room: String!) {\n    onCreateMessageByRoom(space: $space, room: $room) {\n      ...SubscriptionMessage\n    }\n  }\n":
+    types.OnRoomMessageDocument,
   "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n":
     types.GetMessageIdFromMediaIdDocument,
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -743,11 +1016,11 @@ const documents: Documents = {
     types.ToggleReactionDocument,
   "\n  query SearchMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $mediaType: MediaTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        filter: {\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          mediaType: $mediaType\n        }\n      }\n    ) {\n      items {\n        _id\n        content\n        createdAt\n        senderInfo {\n          _id\n          firstName\n          lastName\n          displayName\n          image\n        }\n      }\n    }\n  }\n":
     types.SearchMessageDocument,
-  "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
-    types.MessageFragmentFragmentDoc,
-  "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n":
+  "\n  fragment SubscriptionMessage on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers {\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
+    types.SubscriptionMessageFragmentDoc,
+  "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    emojiCount\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n        lastName\n      }\n    }\n  }\n":
     types.EmojiFragmentFragmentDoc,
-  "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n  }\n":
+  "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n      isJoinable\n  }\n":
     types.MeetupFragmentFragmentDoc,
   "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n      isInMeet\n    }\n  }\n":
     types.UserDocument,
@@ -815,6 +1088,78 @@ const documents: Documents = {
  */
 export function gql(source: string): unknown;
 
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceAlbum($spaceId: ID!) {\n    getSpaceAlbum(spaceId: $spaceId) {\n      spaceId\n      tenantId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetSpaceAlbum($spaceId: ID!) {\n    getSpaceAlbum(spaceId: $spaceId) {\n      spaceId\n      tenantId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation AddPhotosToAlbum($spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToAlbum(spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n",
+): (typeof documents)["\n  mutation AddPhotosToAlbum($spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToAlbum(spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeletePhoto($photoId: ID!) {\n    deletePhoto(photoId: $photoId)\n  }\n",
+): (typeof documents)["\n  mutation DeletePhoto($photoId: ID!) {\n    deletePhoto(photoId: $photoId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation AddPhotosToGallery($galleryId: ID!, $spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToGallery(galleryId: $galleryId, spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n",
+): (typeof documents)["\n  mutation AddPhotosToGallery($galleryId: ID!, $spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {\n    addPhotosToGallery(galleryId: $galleryId, spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation AddGalleryPhotoToAlbum($photoId: ID!, $spaceId: ID!, $tenantId: ID!) {\n    addGalleryPhotoToAlbum(photoId: $photoId, spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n",
+): (typeof documents)["\n  mutation AddGalleryPhotoToAlbum($photoId: ID!, $spaceId: ID!, $tenantId: ID!) {\n    addGalleryPhotoToAlbum(photoId: $photoId, spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation AddAlbumPhotoToGallery($photoId: ID!, $galleryId: ID!) {\n    addAlbumPhotoToGallery(photoId: $photoId, galleryId: $galleryId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n",
+): (typeof documents)["\n  mutation AddAlbumPhotoToGallery($photoId: ID!, $galleryId: ID!) {\n    addAlbumPhotoToGallery(photoId: $photoId, galleryId: $galleryId) {\n      _id\n      spaceId\n      tenantId\n      url\n      blurhash\n      caption\n      uploadedBy\n      uploadedAt\n      status\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateGallery(\n    $spaceId: ID!\n    $tenantId: ID!\n    $name: String!\n    $description: String\n    $coverPhotoId: ID\n  ) {\n    createGallery(\n      spaceId: $spaceId\n      tenantId: $tenantId\n      name: $name\n      description: $description\n      coverPhotoId: $coverPhotoId\n    ) {\n      _id\n      spaceId\n      tenantId\n      name\n      description\n      coverPhotoId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n      isPublished\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateGallery(\n    $spaceId: ID!\n    $tenantId: ID!\n    $name: String!\n    $description: String\n    $coverPhotoId: ID\n  ) {\n    createGallery(\n      spaceId: $spaceId\n      tenantId: $tenantId\n      name: $name\n      description: $description\n      coverPhotoId: $coverPhotoId\n    ) {\n      _id\n      spaceId\n      tenantId\n      name\n      description\n      coverPhotoId\n      photoCount\n      photos {\n        _id\n        spaceId\n        tenantId\n        url\n        blurhash\n        mediaType\n        videoLinkUrl\n        caption\n        uploadedBy\n        uploadedAt\n        status\n      }\n      isPublished\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteGallery($galleryId: ID!) {\n    deleteGallery(galleryId: $galleryId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteGallery($galleryId: ID!) {\n    deleteGallery(galleryId: $galleryId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdatePhoto($photoId: ID!, $input: UpdatePhotoInput!) {\n    updatePhoto(photoId: $photoId, input: $input) {\n      _id\n      url\n      caption\n      description\n      tags\n      status\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdatePhoto($photoId: ID!, $input: UpdatePhotoInput!) {\n    updatePhoto(photoId: $photoId, input: $input) {\n      _id\n      url\n      caption\n      description\n      tags\n      status\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation RecordGalleryView($input: RecordGalleryViewInput!) {\n    recordGalleryView(input: $input) {\n      galleryId\n      sourceType\n      viewedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation RecordGalleryView($input: RecordGalleryViewInput!) {\n    recordGalleryView(input: $input) {\n      galleryId\n      sourceType\n      viewedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetGalleryViews($galleryId: ID!) {\n    getGalleryViews(galleryId: $galleryId) {\n      galleryId\n      userId\n      sourceType\n      ref\n      viewedAt\n    }\n  }\n",
+): (typeof documents)["\n  query GetGalleryViews($galleryId: ID!) {\n    getGalleryViews(galleryId: $galleryId) {\n      galleryId\n      userId\n      sourceType\n      ref\n      viewedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation PublishGallery($galleryId: ID!, $isPublished: Boolean!) {\n    publishGallery(galleryId: $galleryId, isPublished: $isPublished) {\n      _id\n      name\n      isPublished\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation PublishGallery($galleryId: ID!, $isPublished: Boolean!) {\n    publishGallery(galleryId: $galleryId, isPublished: $isPublished) {\n      _id\n      name\n      isPublished\n      updatedAt\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -963,6 +1308,42 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  fragment DMEmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment DMEmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment EmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment EmojiUpdate on Message {\n    emojis {\n      name\n      emoji\n      emojiCode\n      emojiCount\n      image\n      skinTone\n      userList {\n        userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceChannels($spaceId: ID!, $tenantId: ID!) {\n    getSpaceChannels(spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  query GetSpaceChannels($spaceId: ID!, $tenantId: ID!) {\n    getSpaceChannels(spaceId: $spaceId, tenantId: $tenantId) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateChannel($input: CreateChannelInput!) {\n    createChannel(input: $input) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateChannel($input: CreateChannelInput!) {\n    createChannel(input: $input) {\n      _id\n      spaceId\n      tenantId\n      name\n      slug\n      description\n      createdBy\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateChannel($channelId: ID!, $input: UpdateChannelInput!) {\n    updateChannel(channelId: $channelId, input: $input) {\n      _id\n      name\n      slug\n      description\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateChannel($channelId: ID!, $input: UpdateChannelInput!) {\n    updateChannel(channelId: $channelId, input: $input) {\n      _id\n      name\n      slug\n      description\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteChannel($channelId: ID!) {\n    deleteChannel(channelId: $channelId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteChannel($channelId: ID!) {\n    deleteChannel(channelId: $channelId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n",
 ): (typeof documents)["\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n"];
 /**
@@ -1095,8 +1476,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n",
-): (typeof documents)["\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n"];
+  source: "\n  fragment SubscriptionDirectMessage on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n",
+): (typeof documents)["\n  fragment SubscriptionDirectMessage on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1131,8 +1512,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n"];
+  source: "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...SubscriptionDirectMessage\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...SubscriptionDirectMessage\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1157,6 +1538,252 @@ export function gql(
 export function gql(
   source: "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n",
 ): (typeof documents)["\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n",
+): (typeof documents)["\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    shopDataJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    shopDataJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetASpaceEvent($spaceEventId: ID!) {\n    getASpaceEvent(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetASpaceEvent($spaceEventId: ID!) {\n    getASpaceEvent(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllSpaceEventsForASpace($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...SimpleEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetAllSpaceEventsForASpace($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...SimpleEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetMySpaceEvents {\n    getMySpaceEvents {\n      ...SimpleEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetMySpaceEvents {\n    getMySpaceEvents {\n      ...SimpleEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEventCompat\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEventCompat\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceEventBySlugGlobalCompat($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEventCompat\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetSpaceEventBySlugGlobalCompat($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEventCompat\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n",
+): (typeof documents)["\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n",
+): (typeof documents)["\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditASpaceEvent($input: EditSpaceEvent!) {\n    editASpaceEvent(input: $input) {\n      ...SimpleEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  mutation EditASpaceEvent($input: EditSpaceEvent!) {\n    editASpaceEvent(input: $input) {\n      ...SimpleEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteSpaceEvent($spaceEventId: ID!) {\n    deleteSpaceEvent(spaceEventId: $spaceEventId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteSpaceEvent($spaceEventId: ID!) {\n    deleteSpaceEvent(spaceEventId: $spaceEventId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {\n    createPaymentIntent(input: $input) {\n      clientSecret\n      paymentIntentId\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {\n    createPaymentIntent(input: $input) {\n      clientSecret\n      paymentIntentId\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation ConfirmEventAccessGlobal($input: ConfirmEventAccessInput!) {\n    confirmEventAccessGlobal(input: $input) {\n      granted\n      ticketCode\n      eventId\n      type\n      status\n    }\n  }\n",
+): (typeof documents)["\n  mutation ConfirmEventAccessGlobal($input: ConfirmEventAccessInput!) {\n    confirmEventAccessGlobal(input: $input) {\n      granted\n      ticketCode\n      eventId\n      type\n      status\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation RegisterForEvent($input: EventRegistrationInput!) {\n    registerForEvent(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n",
+): (typeof documents)["\n  mutation RegisterForEvent($input: EventRegistrationInput!) {\n    registerForEvent(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DonateToEvent($input: EventDonationInput!) {\n    donateToEvent(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n",
+): (typeof documents)["\n  mutation DonateToEvent($input: EventDonationInput!) {\n    donateToEvent(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventRegistrations($eventId: ID!) {\n    getEventRegistrations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventRegistrations($eventId: ID!) {\n    getEventRegistrations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventDonations($eventId: ID!) {\n    getEventDonations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventDonations($eventId: ID!) {\n    getEventDonations(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment RSVPFormFields on RSVPForm {\n    _id\n    spaceId\n    createdBy\n    title\n    description\n    targetType\n    targetId\n    targetLabel\n    targetDate\n    visibility\n    access\n    status\n    pinned\n    responseCount\n    createdAt\n    updatedAt\n  }\n",
+): (typeof documents)["\n  fragment RSVPFormFields on RSVPForm {\n    _id\n    spaceId\n    createdBy\n    title\n    description\n    targetType\n    targetId\n    targetLabel\n    targetDate\n    visibility\n    access\n    status\n    pinned\n    responseCount\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment RSVPResponseFields on EventRSVP {\n    _id\n    formId\n    userId\n    name\n    status\n    updatedAt\n  }\n",
+): (typeof documents)["\n  fragment RSVPResponseFields on EventRSVP {\n    _id\n    formId\n    userId\n    name\n    status\n    updatedAt\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetRSVPForms($spaceId: ID!, $status: RSVPFormStatus) {\n    getRSVPForms(spaceId: $spaceId, status: $status) {\n      ...RSVPFormFields\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetRSVPForms($spaceId: ID!, $status: RSVPFormStatus) {\n    getRSVPForms(spaceId: $spaceId, status: $status) {\n      ...RSVPFormFields\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetRSVPForm($formId: ID!) {\n    getRSVPForm(formId: $formId) {\n      ...RSVPFormFields\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetRSVPForm($formId: ID!) {\n    getRSVPForm(formId: $formId) {\n      ...RSVPFormFields\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventRSVPs($formId: ID!) {\n    getEventRSVPs(formId: $formId) {\n      ...RSVPResponseFields\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetEventRSVPs($formId: ID!) {\n    getEventRSVPs(formId: $formId) {\n      ...RSVPResponseFields\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateRSVPForm($input: CreateRSVPFormInput!) {\n    createRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n",
+): (typeof documents)["\n  mutation CreateRSVPForm($input: CreateRSVPFormInput!) {\n    createRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateRSVPForm($input: UpdateRSVPFormInput!) {\n    updateRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n",
+): (typeof documents)["\n  mutation UpdateRSVPForm($input: UpdateRSVPFormInput!) {\n    updateRSVPForm(input: $input) {\n      ...RSVPFormFields\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteRSVPForm($formId: ID!) {\n    deleteRSVPForm(formId: $formId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteRSVPForm($formId: ID!) {\n    deleteRSVPForm(formId: $formId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateEventRSVP($input: EventRSVPInput!) {\n    updateEventRSVP(input: $input) {\n      ...RSVPResponseFields\n    }\n  }\n  \n",
+): (typeof documents)["\n  mutation UpdateEventRSVP($input: EventRSVPInput!) {\n    updateEventRSVP(input: $input) {\n      ...RSVPResponseFields\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventActivity($input: EventFeedInput!) {\n    getEventActivity(input: $input) {\n      items {\n        _id\n        type\n        actorName\n        actorId\n        message\n        metadata\n        createdAt\n      }\n      nextCursor\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventActivity($input: EventFeedInput!) {\n    getEventActivity(input: $input) {\n      items {\n        _id\n        type\n        actorName\n        actorId\n        message\n        metadata\n        createdAt\n      }\n      nextCursor\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetHubFeaturedCards($spaceId: ID!, $tenantId: ID!, $userId: ID!) {\n    getHubFeaturedCards(spaceId: $spaceId, tenantId: $tenantId, userId: $userId) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  query GetHubFeaturedCards($spaceId: ID!, $tenantId: ID!, $userId: ID!) {\n    getHubFeaturedCards(spaceId: $spaceId, tenantId: $tenantId, userId: $userId) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateFeaturedCard($input: CreateFeaturedCardInput!) {\n    createFeaturedCard(input: $input) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateFeaturedCard($input: CreateFeaturedCardInput!) {\n    createFeaturedCard(input: $input) {\n      _id\n      spaceId\n      tenantId\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateFeaturedCard($cardId: ID!, $input: UpdateFeaturedCardInput!) {\n    updateFeaturedCard(cardId: $cardId, input: $input) {\n      _id\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateFeaturedCard($cardId: ID!, $input: UpdateFeaturedCardInput!) {\n    updateFeaturedCard(cardId: $cardId, input: $input) {\n      _id\n      cardType\n      title\n      subtitle\n      ctaLabel\n      targetId\n      targetUrl\n      isActive\n      displayOrder\n      dismissible\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteFeaturedCard($cardId: ID!) {\n    deleteFeaturedCard(cardId: $cardId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteFeaturedCard($cardId: ID!) {\n    deleteFeaturedCard(cardId: $cardId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DismissFeaturedCard($cardId: ID!, $userId: ID!) {\n    dismissFeaturedCard(cardId: $cardId, userId: $userId)\n  }\n",
+): (typeof documents)["\n  mutation DismissFeaturedCard($cardId: ID!, $userId: ID!) {\n    dismissFeaturedCard(cardId: $cardId, userId: $userId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceHubSettings($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetSpaceHubSettings($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation SaveHubLayout($spaceId: ID!, $tenantId: ID!, $layout: HubLayoutInput!) {\n    saveHubLayout(spaceId: $spaceId, tenantId: $tenantId, layout: $layout) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  mutation SaveHubLayout($spaceId: ID!, $tenantId: ID!, $layout: HubLayoutInput!) {\n    saveHubLayout(spaceId: $spaceId, tenantId: $tenantId, layout: $layout) {\n      _id\n      hubSettingInfo {\n        settings {\n          defaultCenterPanel\n          hubLayout {\n            rows {\n              id\n              blocks {\n                id\n                type\n                viewMode\n                style\n                span\n              }\n              ratio\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1221,8 +1848,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n  }\n}\n",
-): (typeof documents)["\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n  }\n}\n"];
+  source: "\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n    meetStatus\n    isJoinable\n  }\n}\n",
+): (typeof documents)["\n query GetAScheduleMeetupDetailsView($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n    name\n    description\n     createdBy {\n      _id\n      displayName\n      image\n      firstName\n      lastName\n    }\n      scheduleMessageSetting {\n      date\n      time\n      duration\n      recurring\n      weekdays\n      durationUnit\n      endDate\n    }\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n    scheduleMemberAcceptanceChart {\n      invited\n    }\n    meetStatus\n    isJoinable\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1257,8 +1884,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n",
-): (typeof documents)["\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n"];
+  source: "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n      isJoinable\n  }\n}\n",
+): (typeof documents)["\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n      isJoinable\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1331,6 +1958,24 @@ export function gql(
 export function gql(
   source: "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateStripeConnectAccount($refreshUrl: String!, $returnUrl: String!) {\n    createStripeConnectAccount(refreshUrl: $refreshUrl, returnUrl: $returnUrl) {\n      accountId\n      onboardingUrl\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateStripeConnectAccount($refreshUrl: String!, $returnUrl: String!) {\n    createStripeConnectAccount(refreshUrl: $refreshUrl, returnUrl: $returnUrl) {\n      accountId\n      onboardingUrl\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation GetStripeConnectOnboardingLink($refreshUrl: String!, $returnUrl: String!) {\n    getStripeConnectOnboardingLink(refreshUrl: $refreshUrl, returnUrl: $returnUrl)\n  }\n",
+): (typeof documents)["\n  mutation GetStripeConnectOnboardingLink($refreshUrl: String!, $returnUrl: String!) {\n    getStripeConnectOnboardingLink(refreshUrl: $refreshUrl, returnUrl: $returnUrl)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation GetStripeConnectStatus {\n    getStripeConnectStatus {\n      accountId\n      chargesEnabled\n      payoutsEnabled\n      detailsSubmitted\n      onboardingComplete\n    }\n  }\n",
+): (typeof documents)["\n  mutation GetStripeConnectStatus {\n    getStripeConnectStatus {\n      accountId\n      chargesEnabled\n      payoutsEnabled\n      detailsSubmitted\n      onboardingComplete\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1439,6 +2084,42 @@ export function gql(
 export function gql(
   source: "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment NotificationBellItemFields on NotificationBellItem {\n    _id\n    type\n    subtype\n    title\n    message\n    timestamp\n    createdAt\n    priority\n    read_status\n    metadata\n    icon\n    link\n    tag\n    badge\n    is_archived\n    isJoinable\n    createdBy {\n      userId\n      displayName\n      image\n    }\n    userList {\n      userId\n      read_status\n      readAt\n    }\n  }\n",
+): (typeof documents)["\n  fragment NotificationBellItemFields on NotificationBellItem {\n    _id\n    type\n    subtype\n    title\n    message\n    timestamp\n    createdAt\n    priority\n    read_status\n    metadata\n    icon\n    link\n    tag\n    badge\n    is_archived\n    isJoinable\n    createdBy {\n      userId\n      displayName\n      image\n    }\n    userList {\n      userId\n      read_status\n      readAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {\n    markNotificationBellAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n",
+): (typeof documents)["\n  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {\n    markNotificationBellAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {\n    markSingleNotificationAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n",
+): (typeof documents)["\n  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {\n    markSingleNotificationAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation MarkAllNotificationsAsRead {\n    markAllNotificationsAsRead {\n      success\n      modifiedCount\n    }\n  }\n",
+): (typeof documents)["\n  mutation MarkAllNotificationsAsRead {\n    markAllNotificationsAsRead {\n      success\n      modifiedCount\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  subscription OnMeetJoinableStatusChanged($tenantId: String!) {\n    onMeetJoinableStatusChanged(tenantId: $tenantId) {\n      tenantId\n      meetId\n      isJoinable\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnMeetJoinableStatusChanged($tenantId: String!) {\n    onMeetJoinableStatusChanged(tenantId: $tenantId) {\n      tenantId\n      meetId\n      isJoinable\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1701,8 +2382,134 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n",
-): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n"];
+  source: "\n  mutation CreateProduct($input: CreateProductInput!) {\n    createProduct(input: $input) {\n      _id\n      tenantId\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      printifyProductId\n      printifyShopId\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateProduct($input: CreateProductInput!) {\n    createProduct(input: $input) {\n      _id\n      tenantId\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      printifyProductId\n      printifyShopId\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateProduct($id: String!, $input: UpdateProductInput!) {\n    updateProduct(id: $id, input: $input) {\n      _id\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateProduct($id: String!, $input: UpdateProductInput!) {\n    updateProduct(id: $id, input: $input) {\n      _id\n      name\n      description\n      images\n      basePrice\n      fulfillmentType\n      status\n      variants {\n        id\n        label\n        sku\n        price\n        inventory\n        printifyVariantId\n        isAvailable\n      }\n      category\n      tags\n      totalInventory\n      assignedSpaces\n      pickupAvailable\n      shippingRate\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation ArchiveProduct($id: String!) {\n    archiveProduct(id: $id) {\n      _id\n      status\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation ArchiveProduct($id: String!) {\n    archiveProduct(id: $id) {\n      _id\n      status\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteProduct($id: String!) {\n    deleteProduct(id: $id) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  mutation DeleteProduct($id: String!) {\n    deleteProduct(id: $id) {\n      _id\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation AssignProductToSpaces($productId: String!, $spaceIds: [String!]!) {\n    assignProductToSpaces(productId: $productId, spaceIds: $spaceIds) {\n      _id\n      assignedSpaces\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation AssignProductToSpaces($productId: String!, $spaceIds: [String!]!) {\n    assignProductToSpaces(productId: $productId, spaceIds: $spaceIds) {\n      _id\n      assignedSpaces\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateCampaign($input: CreateCampaignInput!) {\n    createCampaign(input: $input) {\n      _id\n      tenantId\n      spaceId\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      createdAt\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateCampaign($input: CreateCampaignInput!) {\n    createCampaign(input: $input) {\n      _id\n      tenantId\n      spaceId\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      createdAt\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateCampaign($id: String!, $input: UpdateCampaignInput!) {\n    updateCampaign(id: $id, input: $input) {\n      _id\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateCampaign($id: String!, $input: UpdateCampaignInput!) {\n    updateCampaign(id: $id, input: $input) {\n      _id\n      name\n      description\n      productIds\n      discounts {\n        scope\n        productId\n        type\n        value\n      }\n      startDate\n      endDate\n      isActive\n      isPublished\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteCampaign($id: String!) {\n    deleteCampaign(id: $id) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  mutation DeleteCampaign($id: String!) {\n    deleteCampaign(id: $id) {\n      _id\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation PublishCampaign($id: String!, $channel: String!, $channelId: String) {\n    publishCampaign(id: $id, channel: $channel, channelId: $channelId) {\n      _id\n      isPublished\n      deployments {\n        _id\n        channel\n        channelId\n        channelLabel\n        deployedAt\n      }\n      updatedAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation PublishCampaign($id: String!, $channel: String!, $channelId: String) {\n    publishCampaign(id: $id, channel: $channel, channelId: $channelId) {\n      _id\n      isPublished\n      deployments {\n        _id\n        channel\n        channelId\n        channelLabel\n        deployedAt\n      }\n      updatedAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateOrder($input: CreateOrderInput!) {\n    createOrder(input: $input) {\n      clientSecret\n      paymentIntentId\n      orderId\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateOrder($input: CreateOrderInput!) {\n    createOrder(input: $input) {\n      clientSecret\n      paymentIntentId\n      orderId\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateOrderStatus($orderId: String!, $status: String!) {\n    updateOrderStatus(orderId: $orderId, status: $status) {\n      _id\n      status\n      confirmedAt\n      fulfillmentStatus\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateOrderStatus($orderId: String!, $status: String!) {\n    updateOrderStatus(orderId: $orderId, status: $status) {\n      _id\n      status\n      confirmedAt\n      fulfillmentStatus\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation ConfirmOrderGlobal($paymentIntentId: String!) {\n    confirmOrderGlobal(paymentIntentId: $paymentIntentId) {\n      orderId\n      status\n      fulfillmentStatus\n      items {\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n    }\n  }\n",
+): (typeof documents)["\n  mutation ConfirmOrderGlobal($paymentIntentId: String!) {\n    confirmOrderGlobal(paymentIntentId: $paymentIntentId) {\n      orderId\n      status\n      fulfillmentStatus\n      items {\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetHubOrders($tenantId: String!, $status: String, $fulfillmentStatus: String) {\n    getHubOrders(tenantId: $tenantId, status: $status, fulfillmentStatus: $fulfillmentStatus) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n",
+): (typeof documents)["\n  query GetHubOrders($tenantId: String!, $status: String, $fulfillmentStatus: String) {\n    getHubOrders(tenantId: $tenantId, status: $status, fulfillmentStatus: $fulfillmentStatus) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        productName\n        variantLabel\n        fulfillmentType\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetOrderDetail($orderId: String!) {\n    getOrderDetail(orderId: $orderId) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        ticketTierId\n        ticketTierName\n        productId\n        productName\n        variantId\n        variantLabel\n        fulfillmentType\n        printifyProductId\n        printifyVariantId\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      platformFee\n      shippingAddress {\n        name\n        line1\n        line2\n        city\n        state\n        zip\n        country\n      }\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n",
+): (typeof documents)["\n  query GetOrderDetail($orderId: String!) {\n    getOrderDetail(orderId: $orderId) {\n      _id\n      paymentIntentId\n      tenantId\n      spaceId\n      spaceEventId\n      items {\n        id\n        type\n        ticketTierId\n        ticketTierName\n        productId\n        productName\n        variantId\n        variantLabel\n        fulfillmentType\n        printifyProductId\n        printifyVariantId\n        quantity\n        unitPrice\n        subtotal\n      }\n      subtotal\n      platformFee\n      shippingAddress {\n        name\n        line1\n        line2\n        city\n        state\n        zip\n        country\n      }\n      attendeeInfo {\n        name\n        email\n      }\n      status\n      fulfillmentStatus\n      createdAt\n      confirmedAt\n      printifyOrderId\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation ConnectPrintify($tenantId: String!, $apiKey: String!, $shopId: String!) {\n    connectPrintify(tenantId: $tenantId, apiKey: $apiKey, shopId: $shopId)\n  }\n",
+): (typeof documents)["\n  mutation ConnectPrintify($tenantId: String!, $apiKey: String!, $shopId: String!) {\n    connectPrintify(tenantId: $tenantId, apiKey: $apiKey, shopId: $shopId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation ImportPrintifyProducts($tenantId: String!, $spaceId: String, $printifyProductIds: [String!]!) {\n    importPrintifyProducts(tenantId: $tenantId, spaceId: $spaceId, printifyProductIds: $printifyProductIds) {\n      _id\n      name\n      fulfillmentType\n      status\n      images\n      basePrice\n      variants {\n        id\n        label\n        price\n        isAvailable\n      }\n    }\n  }\n",
+): (typeof documents)["\n  mutation ImportPrintifyProducts($tenantId: String!, $spaceId: String, $printifyProductIds: [String!]!) {\n    importPrintifyProducts(tenantId: $tenantId, spaceId: $spaceId, printifyProductIds: $printifyProductIds) {\n      _id\n      name\n      fulfillmentType\n      status\n      images\n      basePrice\n      variants {\n        id\n        label\n        price\n        isAvailable\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation TriggerPrintifyOrder($orderId: String!) {\n    triggerPrintifyOrder(orderId: $orderId)\n  }\n",
+): (typeof documents)["\n  mutation TriggerPrintifyOrder($orderId: String!) {\n    triggerPrintifyOrder(orderId: $orderId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetPrintifyShops($tenantId: String!) {\n    getPrintifyShops(tenantId: $tenantId) {\n      id\n      title\n    }\n  }\n",
+): (typeof documents)["\n  query GetPrintifyShops($tenantId: String!) {\n    getPrintifyShops(tenantId: $tenantId) {\n      id\n      title\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetPrintifyCatalog($tenantId: String!, $shopId: String!, $page: Int, $limit: Int) {\n    getPrintifyCatalog(tenantId: $tenantId, shopId: $shopId, page: $page, limit: $limit) {\n      printifyProductId\n      title\n      description\n      images\n      variants {\n        printifyVariantId\n        title\n        price\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetPrintifyCatalog($tenantId: String!, $shopId: String!, $page: Int, $limit: Int) {\n    getPrintifyCatalog(tenantId: $tenantId, shopId: $shopId, page: $page, limit: $limit) {\n      printifyProductId\n      title\n      description\n      images\n      variants {\n        printifyVariantId\n        title\n        price\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation RecordCampaignView($input: RecordCampaignViewInput!) {\n    recordCampaignView(input: $input) {\n      campaignId\n      sourceType\n      createdAt\n    }\n  }\n",
+): (typeof documents)["\n  mutation RecordCampaignView($input: RecordCampaignViewInput!) {\n    recordCampaignView(input: $input) {\n      campaignId\n      sourceType\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetCampaignViews($campaignId: String!) {\n    getCampaignViews(campaignId: $campaignId) {\n      campaignId\n      userId\n      sourceType\n      sourceId\n      ref\n      createdAt\n    }\n  }\n",
+): (typeof documents)["\n  query GetCampaignViews($campaignId: String!) {\n    getCampaignViews(campaignId: $campaignId) {\n      campaignId\n      userId\n      sourceType\n      sourceId\n      ref\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n    bannerOverlayEnabled\n    bannerOverlayOpacity\n    bannerOverlayDirection\n    bannerTitleVisible\n  }\n",
+): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n    bannerOverlayEnabled\n    bannerOverlayOpacity\n    bannerOverlayDirection\n    bannerTitleVisible\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1713,14 +2520,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n"];
+  source: "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n",
+): (typeof documents)["\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n"];
+  source: "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n",
+): (typeof documents)["\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          defaultCenterPanel\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      albumEnabled\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2085,8 +2892,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n    }\n  }\n",
-): (typeof documents)["\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n    }\n  }\n"];
+  source: "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n      stripeAccountId\n      stripeAccountStatus\n      stripeChargesEnabled\n      stripePayoutsEnabled\n      stripeDetailsSubmitted\n      stripeOnboardingComplete\n    }\n  }\n",
+): (typeof documents)["\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n      stripeAccountId\n      stripeAccountStatus\n      stripeChargesEnabled\n      stripePayoutsEnabled\n      stripeDetailsSubmitted\n      stripeOnboardingComplete\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2151,14 +2958,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  mutation DisconnectStripeConnect {\n    disconnectStripeConnect {\n      success\n    }\n  }\n",
+): (typeof documents)["\n  mutation DisconnectStripeConnect {\n    disconnectStripeConnect {\n      success\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  query SpaceTree {\n    getSpaceTree {\n      _id\n      name\n      slug\n      spaceType\n      membersCount\n      hubSettingInfo {\n        settings {\n          spaceAccess\n        }\n      }\n      children {\n        _id\n        name\n        slug\n        membersCount\n        hubSettingInfo {\n          _id\n          settings{\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n",
 ): (typeof documents)["\n  query SpaceTree {\n    getSpaceTree {\n      _id\n      name\n      slug\n      spaceType\n      membersCount\n      hubSettingInfo {\n        settings {\n          spaceAccess\n        }\n      }\n      children {\n        _id\n        name\n        slug\n        membersCount\n        hubSettingInfo {\n          _id\n          settings{\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n"];
+  source: "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n    $channelId: ID\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n        channelId: $channelId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n    $channelId: ID\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n        channelId: $channelId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2169,14 +2982,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
+  source: "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
+  source: "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...SubscriptionMessage\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  subscription OnRoomMessage($space: String!, $room: String!) {\n    onCreateMessageByRoom(space: $space, room: $room) {\n      ...SubscriptionMessage\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnRoomMessage($space: String!, $room: String!) {\n    onCreateMessageByRoom(space: $space, room: $room) {\n      ...SubscriptionMessage\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2217,20 +3036,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n",
-): (typeof documents)["\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n"];
+  source: "\n  fragment SubscriptionMessage on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers {\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n",
+): (typeof documents)["\n  fragment SubscriptionMessage on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers {\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    plainContent\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    messageAsAdmin\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n      image\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    channelId\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n"];
+  source: "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    emojiCount\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n        lastName\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    emojiCount\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n        lastName\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n  }\n",
-): (typeof documents)["\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n  }\n"];
+  source: "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n      isJoinable\n  }\n",
+): (typeof documents)["\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n      isJoinable\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

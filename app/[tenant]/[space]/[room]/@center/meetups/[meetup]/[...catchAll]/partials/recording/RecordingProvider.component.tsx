@@ -3,17 +3,18 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useState,
   useRef,
 } from "react";
 import { ModalState, RecordingData } from "./recording";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useParams } from "next/navigation";
+import { toastError, toastSuccess } from "library/toast";
 
 export interface UseRecordingReturn {
   modalState: ModalState;
   recordingData: RecordingData | null;
+  egressId: string | null;
   timer: string;
   openRecordingSetup: () => void;
   closeModal: () => void;
@@ -43,6 +44,7 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
   );
   const [timer, setTimer] = useState<string>("00:00:00");
   const [isOpenModal, setIsOpenModal] = useState(false);
+  const [egressId, setEgressId] = useState<string | null>(null);
   const { state, actions, service } = useMeetup();
   const { meetup, space } = useParams();
   const [startRecordingConfirmation, setStartRecordingConfirmation] =
@@ -75,37 +77,23 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => clearInterval(interval);
   }, [modalState]);
 
-  const handleStartRecording = useCallback(() => {
-    service
-      ?.startRecording({
-        meetupId: meetup as string,
-        title: recordingData?.recordingName || "Meeting Recording",
-      })
-      .then((result) => {
-        console.log("Recording started:", result.egressId);
-      })
-      .catch((error) => {
-        console.error("Failed to start recording:", error);
-      });
-  }, [service, meetup, recordingData?.recordingName]);
-
   const handleStopRecording = useCallback(() => {
     service
       ?.stopRecording({ meetupId: meetup as string })
       .then((result) => {
-        console.log("Recording stopped:", result.message);
+        setEgressId(null);
+        toastSuccess(result.message || "Recording stopped");
       })
       .catch((error) => {
         console.error("Failed to stop recording:", error);
+        toastError("Failed to stop recording. Please try again.");
       });
   }, [service, meetup]);
 
   const openRecordingSetup = useCallback((): void => {
-    console.log("setup called");
     if (modalState === "closed") {
       setModalState("setup");
     }
-
     setIsOpenModal(true);
   }, [modalState]);
 
@@ -114,7 +102,7 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
     setRecordingData(null);
     setTimer("00:00:00");
     setIsOpenModal(false);
-    elapsedSecondsRef.current = 0; // Reset elapsed seconds on close
+    elapsedSecondsRef.current = 0;
   }, []);
 
   const startRecording = useCallback(
@@ -124,11 +112,26 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
       setTimer("00:00:00");
       setIsOpenModal(false);
       setStartRecordingConfirmation(true);
-      // Add your actual recording start logic here
-      handleStartRecording();
-      console.log("Starting recording:", data);
+
+      service
+        ?.startRecording({
+          meetupId: meetup as string,
+          title: data.recordingName || "Meeting Recording",
+        })
+        .then((result) => {
+          setEgressId(result.egressId ?? null);
+          toastSuccess("Recording started");
+        })
+        .catch((error) => {
+          console.error("Failed to start recording:", error);
+          toastError("Failed to start recording. Please try again.");
+          setModalState("closed");
+          setRecordingData(null);
+          setIsOpenModal(false);
+          setStartRecordingConfirmation(false);
+        });
     },
-    [handleStartRecording],
+    [service, meetup],
   );
 
   const showStopConfirmation = useCallback((): void => {
@@ -142,20 +145,15 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const confirmStopRecording = useCallback((): void => {
-    // Add your actual recording stop logic here
     handleStopRecording();
-    console.log("Recording stopped:", recordingData);
     closeModal();
     setIsOpenModal(false);
-  }, [recordingData, closeModal, handleStopRecording]);
+  }, [closeModal, handleStopRecording]);
 
   const confirmStartRecording = useCallback((): void => {
-    // Add your actual recording stop logic here
-
-    console.log("Recording started:", recordingData);
     setStartRecordingConfirmation(false);
     setIsOpenModal(false);
-  }, [recordingData]);
+  }, []);
 
   // Memoize to avoid unnecessary re-renders
 
@@ -164,6 +162,7 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         modalState,
         recordingData,
+        egressId,
         timer,
         openRecordingSetup,
         closeModal,

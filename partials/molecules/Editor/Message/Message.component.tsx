@@ -57,6 +57,8 @@ import { getMediaType } from "./partials/Toolbar/_File";
 import { useUser } from "context/Auth.context";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import AdminMessageToggle from "./partials/AdminMessageToggle";
+import { ShopLinkNode } from "../extensions/ShopLinkNode";
+import { GalleryLinkNode } from "../extensions/GalleryLinkNode";
 
 export interface MessageContent {
   content: string;
@@ -337,6 +339,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           },
         }),
         CodeBlock.configure({}),
+        ShopLinkNode,
+        GalleryLinkNode,
       ],
       editorProps: {
         handleKeyDown: (view, event) => {
@@ -422,10 +426,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
       // Check if plainContent is empty and all files have empty URLs
       const hasEmptyFiles = contents.every((file) => !file.url);
-      const hasEmptyContent =
-        (typeof editor.isEmpty === "boolean" && editor.isEmpty) ||
-        !plainContent ||
-        plainContent.trim() === "";
+      // shopLink is an atom with no text so getText() misses it — walk the doc
+      let hasShopLink = false;
+      editor.state.doc.descendants((node) => { if (node.type.name === "shopLink") hasShopLink = true; });
+      const hasEmptyContent = !plainContent && !hasShopLink;
 
       if (hasEmptyContent && hasEmptyFiles) {
         console.log("Cannot send message: no content and no valid files");

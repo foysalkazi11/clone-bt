@@ -1,6 +1,5 @@
 "use client";
-import React, { Fragment, use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -17,7 +16,7 @@ import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/ui/button/default/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import routes from "routes";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCloudArrowUp, faUpload } from "@fortawesome/pro-regular-svg-icons";
 import Upload from "@atomic/organism/Upload/Upload.component";
@@ -44,9 +43,8 @@ const tenantDefault: TTenant = {
   secondaryColor: "",
 };
 
-const TenantProfilePage = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const { tenant } = params;
+const TenantProfilePage = () => {
+  const { tenant, space, spaceType } = useParams() as { tenant: string; space?: string; spaceType?: string };
   const router = useRouter();
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
@@ -54,7 +52,7 @@ const TenantProfilePage = (props: AppPageProps) => {
   });
 
   useQuery(GET_TENANT, {
-    variables: { tenantId: params.tenant },
+    variables: { tenantId: tenant },
     fetchPolicy: "network-only",
     onCompleted: (data) => {
       const tenant = data.getATenantByTenantId;
@@ -118,7 +116,7 @@ const TenantProfilePage = (props: AppPageProps) => {
       await editTenant({
         variables: {
           input: {
-            editId: params.tenant,
+            editId: tenant,
             editableObject: {
               ...data,
               logo: logoUrl,
@@ -141,8 +139,8 @@ const TenantProfilePage = (props: AppPageProps) => {
 
   const { toSpace } = useNavigation();
   const participants = toSpace({
-    spaceType: params?.spaceType,
-    space: params?.space,
+    spaceType: spaceType,
+    space: space,
     page: routes.library.participants,
   });
 

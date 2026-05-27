@@ -9,6 +9,7 @@ import "./global.css";
 
 import type { Metadata, ResolvingMetadata, Viewport } from "next";
 import getUser from "utils/server/getUser";
+import NavigationProgressBar from "partials/NavigationProgressBar";
 import Toaster from "partials/Toaster";
 import BannerProvider from "context/Banner.context";
 import { createDynamicMetadata } from "utils/createMetadata";
@@ -66,7 +67,10 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
         <div id="emoji-drawer" />
         <ApolloProvider token={user.token}>
           <AuthProvider user={user}>
-            <BannerProvider>{children}</BannerProvider>
+            <BannerProvider>
+              <NavigationProgressBar />
+              {children}
+            </BannerProvider>
           </AuthProvider>
         </ApolloProvider>
         <Toaster />

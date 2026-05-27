@@ -267,7 +267,7 @@ const TenantImage = (props: TenantImageProps) => {
       type: ActionKind.UPDATE_BLOG,
       payload: {
         key: "thumbnail",
-        value: response.data.data.file_url,
+        value: response.data.data.file_url ?? "",
       },
     });
   };

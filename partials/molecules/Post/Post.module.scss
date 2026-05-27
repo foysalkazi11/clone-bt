@@ -6,6 +6,26 @@
   display: flex;
   padding: 0.625rem 1.25rem;
   align-items: flex-start;
+  &--stacked {
+    padding-top: 0.125rem;
+  }
+  &__stack_time {
+    width: 2.5rem;
+    flex-shrink: 0;
+    margin-right: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    font-size: 0.625rem;
+    color: #aaa;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    line-height: 1;
+    padding-top: 0.3rem;
+  }
+  &:hover &__stack_time {
+    opacity: 1;
+  }
   @include respond(md) {
     &:hover {
       background-color: #fff9f6;
@@ -72,6 +92,59 @@
   }
   &:has(&__message) &__content_main {
     margin-bottom: 0.9375rem;
+  }
+}
+
+// ── DM bubble layout ──────────────────────────────────────────────────────────
+
+.post--dm-self {
+  flex-direction: row-reverse;
+  padding-left: 3rem; // push self messages away from right edge
+
+  .post__content {
+    align-items: flex-end;
+  }
+
+  .post__content_main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .post__header {
+    flex-direction: row-reverse;
+    margin-bottom: 0.25rem;
+  }
+
+  .post__action {
+    display: none; // hide hover actions on self messages in DM
+  }
+}
+
+.post--dm-other {
+  padding-right: 3rem; // push other messages away from left edge
+}
+
+// Bubble pill — applied to the message <p> when isDm
+.post__message--bubble {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  max-width: 100%;
+  word-break: break-word;
+
+  // Self (parent sets row-reverse, so this is the right-side bubble)
+  .post--dm-self & {
+    background: var(--color-primary, #fe5d1f);
+    color: #fff;
+    border-top-right-radius: 0.25rem;
+  }
+
+  // Other (left side)
+  .post--dm-other & {
+    background: var(--background-dark, #f4f4f5);
+    color: var(--foreground-dark, #18181b);
+    border-top-left-radius: 0.25rem;
   }
 }
 

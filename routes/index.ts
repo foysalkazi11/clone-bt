@@ -14,6 +14,7 @@ const routes = Object.freeze({
     verification: "/signup/verification",
   },
   library: {
+    hub: "hub",
     stream: "stream",
     shelves: "shelves",
     meetups: "meetups",
@@ -27,6 +28,8 @@ const routes = Object.freeze({
     blogs: "toolbox/posts",
     tasks: "toolbox/tasks",
     canvas: "toolbox/canvas",
+    shop: "shop",
+    album: "album",
   },
   library_meetup: {
     shelves: "archive",
@@ -52,10 +55,14 @@ const routes = Object.freeze({
       createSpace: "settings/spaces/create-space",
       participants: "settings/participants",
       monetize: "settings/monetize",
+      shop: "settings/shop",
+      spaceShop: "settings/space-shop",
       market: "settings/market",
+      events: "settings/events",
       users: "settings/users",
       invited: "settings/invited",
       blogs: "settings/blogs",
+      featuredCards: "settings/featured-cards",
     },
     community: {
       profile: "settings/space-profile",

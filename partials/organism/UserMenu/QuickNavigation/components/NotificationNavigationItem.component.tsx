@@ -2,6 +2,8 @@ import React from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import styles from "../QuickNavigation.module.scss";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { faCheck } from "@fortawesome/pro-solid-svg-icons";
+import getDateAgo from "utils/date/getDateAgo";
 
 interface NotificationNavigationItemProps {
   icon: IconDefinition;
@@ -10,7 +12,9 @@ interface NotificationNavigationItemProps {
   time: Date;
   isUnread?: boolean;
   onClick?: () => void;
+  onMarkRead?: () => void;
   className?: string;
+  action?: React.ReactNode;
 }
 
 const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
@@ -20,23 +24,10 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
   time,
   isUnread = false,
   onClick,
+  onMarkRead,
   className = "",
+  action,
 }) => {
-  const formatTime = (date: Date) => {
-    const now = new Date();
-    const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
-    );
-
-    if (diffInHours < 1) return "Just now";
-    if (diffInHours < 24) return `${diffInHours}h ago`;
-
-    const diffInDays = Math.floor(diffInHours / 24);
-    if (diffInDays < 7) return `${diffInDays}d ago`;
-
-    return date.toLocaleDateString();
-  };
-
   return (
     <div
       className={`${styles.notificationItem} ${className} ${isUnread ? styles.notificationItem_unread : ""}`}
@@ -50,13 +41,27 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
         <div className={styles.notificationItem__header}>
           <h4 className={styles.notificationItem__title}>{title}</h4>
           <span className={styles.notificationItem__time}>
-            {formatTime(time)}
+            {getDateAgo(time)}
           </span>
         </div>
         <p className={styles.notificationItem__message}>{message}</p>
+        {action && <div className={styles.notificationItem__action}>{action}</div>}
       </div>
 
       {isUnread && <div className={styles.notificationItem__indicator} />}
+
+      {isUnread && onMarkRead && (
+        <button
+          className={styles.notificationItem__markRead}
+          aria-label="Mark as read"
+          onClick={(e) => {
+            e.stopPropagation();
+            onMarkRead();
+          }}
+        >
+          <Icon icon={faCheck} size={10} color="inherit" />
+        </button>
+      )}
     </div>
   );
 };

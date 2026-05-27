@@ -10,6 +10,7 @@ import {
   faSliders,
   faSunBright,
   faUser,
+  faStore,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
   GET_ALL_RECENT_SPACES,
@@ -19,7 +20,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect, use, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { RoleAccessEnum, SpaceFragment } from "@type/graphql";
@@ -49,8 +50,6 @@ import { useMeetupService } from "@av-meetup-react/contexts";
 import { GET_LATEST_BLOG, GET_POPULAR_BLOGS } from "@graphql/blog.graphql";
 import RecentPost from "@atomic/organism/Cards/recentPost/RecentPost.component";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
-
 const menu = [
   { menu: "Recent Spaces", disable: false },
   { menu: "Favorite Spaces", disable: false },
@@ -64,8 +63,8 @@ const menuFeatured = [
 // Add type for menu tabs
 type FeaturedTab = "Recent Post" | "Popular Post";
 
-const Space = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const Space = () => {
+  const params = useParams() as Params;
   const { id: user, existInTenant } = useUser();
   const { theme, toggleTheme } = useTheme();
   const [tabValue, setTabValue] = useState<RecentTab>("Recent Spaces");
@@ -522,10 +521,16 @@ const LinkButtons = () => {
           href={navigation.toTenant(routes.hub)}
           btnText="Spaces Hub"
           icon={<Icon className="mr-2" icon={faBtHub} size={20} />}
-          // counter={mySpaceCount?.getMySpacesCount}
           isMobile={isMd}
         />
       )}
+
+      <LinkBtn
+        href={navigation.toTenant("shop")}
+        btnText="Store"
+        icon={<Icon className="mr-2" icon={faStore} size={18} />}
+        isMobile={isMd}
+      />
 
       {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}

@@ -1,15 +1,16 @@
 "use client";
-import React, { Fragment, use } from "react";
-import HubDashboard from "./partials/HubDashboard.component";
+import React from "react";
 import SpaceDashboard from "./partials/SpaceDashboard.component";
+import CommunityFocusPanel from "partials/pages/community/CommunityFocusPanel";
+import { useSpace } from "context/Space.context";
+import { SpaceType } from "@type/graphql";
 
-interface StreamProps {
-  params: Promise<Params>;
-}
-const Stream = ({ params }: StreamProps) => {
-  const resolvedParams = use(params);
-  const isHub = resolvedParams.space === "home";
-  return isHub ? <HubDashboard /> : <SpaceDashboard />;
+const Stream = () => {
+  const { space: spaceData } = useSpace();
+  const isCommunity = spaceData.spaceType === SpaceType.Community;
+
+  if (isCommunity) return <CommunityFocusPanel />;
+  return <SpaceDashboard />;
 };
 
 export default Stream;

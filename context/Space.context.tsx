@@ -1,8 +1,6 @@
 "use client";
 
-import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 import {
-  Fragment,
   createContext,
   useContext,
   useEffect,
@@ -81,32 +79,31 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
   const { space, tenant } = params;
 
-  const [state, dispatch] = useReducer(reducer, DefaultSpaceContext);
+  const [state, dispatch] = useReducer(reducer, null, () => ({
+    ...DefaultSpaceContext,
+    id: space,
+    isHome: space === "home",
+    tenant,
+    space: data,
+  }));
 
+  // Sync state when props change on client-side navigation between spaces
   useEffect(() => {
     dispatch({
       type: "SET_SPACE_INFO",
       payload: {
         id: space,
         isHome: space === "home",
-        tenant: tenant,
+        tenant,
         space: data,
       },
     });
   }, [data, space, tenant]);
 
   return (
-    <Fragment>
-      <SpaceContext.Provider value={{ state: state, dispatch: () => {} }}>
-        {children}
-      </SpaceContext.Provider>
-      <ProgressBar
-        height="2px"
-        color="var(--secondary)"
-        options={{ showSpinner: false }}
-        shallowRouting
-      />
-    </Fragment>
+    <SpaceContext.Provider value={{ state: state, dispatch: () => {} }}>
+      {children}
+    </SpaceContext.Provider>
   );
 };
 

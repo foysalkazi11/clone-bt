@@ -1,0 +1,33 @@
+@import "mixins";
+
+.eventCenter {
+  width: 100%;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background);
+
+  &__stream {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    padding: 0.5rem 1.5rem 1.5rem;
+
+    @include respond(sm) {
+      padding: 0.5rem 1rem 1rem;
+    }
+  }
+
+  &__content {
+    max-width: 52rem;
+    width: 100%;
+    margin: 0 auto;
+    background-color: var(--background-light);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+}

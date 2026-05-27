@@ -2,12 +2,12 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import SimpleModal from "@atomic/molecules/Modal/SimpleModal.component";
 import Button from "@atomic/ui/button/default/Button.component";
 import { faWebcam } from "@fortawesome/pro-solid-svg-icons";
-import { useRouter } from "next-nprogress-bar";
+import { useProgressRouter } from "hooks/useProgressRouter";
 import { useParams } from "next/navigation";
 
 const AccessDeniedModal = () => {
   const { tenant } = useParams();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <SimpleModal isOpen={true} onClose={() => {}}>

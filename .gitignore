@@ -22,6 +22,10 @@
 .DS_Store
 *.pem
 
+# Claude Code — local machine config (contains machine-specific paths)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
 # debug
 npm-debug.log*
 yarn-debug.log*
@@ -53,3 +57,5 @@ next-env.d.ts
 public/service-worker.js
 public/workbox-*.js
 .npmrc
+
+.playwright-mcp

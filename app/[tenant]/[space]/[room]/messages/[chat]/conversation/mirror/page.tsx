@@ -1,6 +1,5 @@
 "use client";
-import React, { useEffect, use } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -9,7 +8,7 @@ import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 // import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import useNavigation from "hooks/useNavigation";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
 import notification from "library/notification";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -36,13 +35,10 @@ const defaultMeetupDetails: TMeetupDetails = {
   duration: 0,
 };
 
-const MeetupMirror = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
-  const { chat } = params;
-  const meetup = searchParams["meetup"];
-
-  const { room, space } = useParams();
+const MeetupMirror = () => {
+  const { chat, room, space } = useParams() as { chat: string; room: string; space: string };
+  const searchParams = useSearchParams();
+  const meetup = searchParams.get("meetup") ?? "";
   const navigate = useNavigation();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;

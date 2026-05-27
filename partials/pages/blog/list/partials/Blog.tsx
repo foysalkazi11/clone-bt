@@ -15,7 +15,7 @@ import { getAvatarPath } from "configs/images";
 import { usePanel } from "context/Panel.context";
 import { useTenant } from "context/Tenant.context";
 import { DEFAULT_BLOG_PLACEHOLDER } from "data/icons";
-import { useRouter } from "next-nprogress-bar";
+import { useProgressRouter } from "hooks/useProgressRouter";
 import { TSingleBlog } from "../types";
 
 import styles from "../BlogList.module.scss";
@@ -54,7 +54,7 @@ const BlogView = (props: Blog) => {
   } = props;
 
   const { name: tenantName, slug: tenantSlug } = useTenant();
-  const router = useRouter();
+  const router = useProgressRouter();
   const { navigate } = usePanel();
   const navigation = useNavigation();
   const onDeleteBlog = useDelete();

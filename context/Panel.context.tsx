@@ -1,7 +1,7 @@
 "use client";
 
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import React, {
   PropsWithChildren,
   createContext,
@@ -12,6 +12,9 @@ import React, {
   useState,
 } from "react";
 import { useSpace } from "./Space.context";
+import routes from "routes";
+
+const LAST_HUB_DATE_KEY = "lastHubDate";
 
 interface IPanelState {
   left: boolean;
@@ -45,6 +48,11 @@ interface IPanelContext extends IPanelState {
   toggle: (panel: TPanel) => void;
   openPanel: (panel: TPanel) => void;
   closePanel: (panel: TPanel) => void;
+  /** Shop overlay for event space right panel — avoids parallel route navigation issues */
+  shopStorefrontOpen: boolean;
+  shopCampaignId: string | null;
+  openShop: (campaignId?: string) => void;
+  closeShop: () => void;
 }
 
 const DEFAULT_PANEL_CONTEXT: IPanelContext = {
@@ -53,14 +61,45 @@ const DEFAULT_PANEL_CONTEXT: IPanelContext = {
   toggle: () => {},
   openPanel: () => {},
   closePanel: () => {},
+  shopStorefrontOpen: false,
+  shopCampaignId: null,
+  openShop: () => {},
+  closeShop: () => {},
 };
 const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
 const PanelProvider = (prop: PropsWithChildren) => {
   const isTriggered = useRef<TPanel | null>(null);
-  const { isHome } = useSpace();
-  const { meetup, breakoutRoom } = useParams<Params>();
+  const { isHome, space } = useSpace();
+  const { meetup, breakoutRoom, tenant, space: spaceSlug, room } = useParams<Params>();
   const pathname = usePathname();
+  const router = useRouter();
+
+  // Read admin setting — defaults to "hub" when absent
+  const defaultCenterPanel = (
+    (space.hubSettingInfo?.settings as Record<string, unknown> | undefined)
+      ?.defaultCenterPanel as string | undefined
+  ) ?? 'hub';
+
+  // First-daily-visit: auto-land on the admin-configured default panel.
+  useEffect(() => {
+    if (!tenant || !spaceSlug || !room || meetup || breakoutRoom) return;
+    const today = new Date().toDateString();
+    const lastDate = typeof window !== "undefined"
+      ? localStorage.getItem(LAST_HUB_DATE_KEY)
+      : null;
+    if (lastDate !== today) {
+      localStorage.setItem(LAST_HUB_DATE_KEY, today);
+      const targetPage = defaultCenterPanel === 'stream'
+        ? routes.library.stream
+        : routes.library.hub;
+      const targetPath = `/${tenant}/${spaceSlug}/${room}/${targetPage}`;
+      if (!pathname.endsWith(`/${targetPage}`)) {
+        router.replace(targetPath);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant, spaceSlug, room]);
   // const isMobile = useMediaQuery("md");
   const isTablet = useMediaQuery("lg");
 
@@ -68,6 +107,17 @@ const PanelProvider = (prop: PropsWithChildren) => {
     ...DEFAULT_PANEL_STATE,
     // left: !Boolean(meetup || breakoutRoom),
   });
+
+  const [shopStorefrontOpen, setShopStorefrontOpen] = useState(false);
+  const [shopCampaignId, setShopCampaignId] = useState<string | null>(null);
+  const openShop = useCallback((campaignId?: string) => {
+    setShopStorefrontOpen(true);
+    setShopCampaignId(campaignId ?? null);
+  }, []);
+  const closeShop = useCallback(() => {
+    setShopStorefrontOpen(false);
+    setShopCampaignId(null);
+  }, []);
 
   useLayoutEffect(() => {
     if (isTablet) {
@@ -152,7 +202,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
 
   return (
     <PanelContext.Provider
-      value={{ ...state, navigate, toggle, openPanel, closePanel }}
+      value={{ ...state, navigate, toggle, openPanel, closePanel, shopStorefrontOpen, shopCampaignId, openShop, closeShop }}
     >
       {prop.children}
     </PanelContext.Provider>

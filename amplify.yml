@@ -14,6 +14,14 @@ frontend:
 
     build:
       commands:
+        # Write server-side env vars so they're available in SSR Lambda at runtime
+        - echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" >> .env.production
+        - echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET" >> .env.production
+        - echo "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY" >> .env.production
+        - echo "NEXT_PUBLIC_APPSYNC_API_KEY=$NEXT_PUBLIC_APPSYNC_API_KEY" >> .env.production
+        - echo "NEXT_PUBLIC_GRAPHQL_ENDPOINT=$NEXT_PUBLIC_GRAPHQL_ENDPOINT" >> .env.production
+        - echo "APPSYNC_API_KEY=$NEXT_PUBLIC_APPSYNC_API_KEY" >> .env.production
+        - echo "STRIPE_PLATFORM_FEE_PERCENT=$STRIPE_PLATFORM_FEE_PERCENT" >> .env.production
         - yarn run build
 
   artifacts:

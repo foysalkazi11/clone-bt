@@ -19,7 +19,7 @@ const useSpaceMessage = (
   variables: TSpaceMessageQuery,
   notifyOnNetworkStatusChange: boolean = false,
   onCompleted: TOnCompleted = () => {},
-  fetchPolicy?: WatchQueryFetchPolicy | undefined,
+  fetchPolicy?: WatchQueryFetchPolicy,
 ) => {
   const { id } = useUser();
   const params = useParams();
@@ -29,7 +29,7 @@ const useSpaceMessage = (
       variables,
       notifyOnNetworkStatusChange,
       onCompleted,
-      fetchPolicy,
+      fetchPolicy: fetchPolicy || "cache-and-network",
       skip: id ? false : true,
     },
   );
@@ -42,7 +42,7 @@ const useSpaceMessage = (
   } = useQuery(GET_SPACE_MESSAGES_GLOBAL, {
     variables: { ...variables, tenantId: (params?.tenant as string) || "" },
     notifyOnNetworkStatusChange,
-    fetchPolicy,
+    fetchPolicy: fetchPolicy || "cache-and-network",
     skip: id ? true : false,
   });
 

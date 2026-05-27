@@ -1,6 +1,6 @@
 "use client";
-import React, { use } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React from "react";
+import { useSearchParams } from "next/navigation";
 import styles from "./page.module.scss";
 import Toolbar from "./partials/Toolbar.component";
 import MeetHome from "./partials/meetHome/MeetHome.component";
@@ -16,12 +16,11 @@ import ClientPages from "./partials/ClientPages";
 import Recording from "./partials/recording/Recording.component";
 import { RecordingProvider } from "./partials/recording/RecordingProvider.component";
 
-const MeetupIndexPage = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
+const MeetupIndexPage = () => {
+  const searchParams = useSearchParams();
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition, isMeetupHide, isNotionPage } = useMeetupLayout();
-  const viewStatus = searchParams["viewStatus"];
+  const viewStatus = searchParams.get("viewStatus");
 
   if (viewStatus === "past") {
     return (
@@ -40,7 +39,7 @@ const MeetupIndexPage = (props: AppPageProps) => {
       <RecordingProvider>
         <ToolBarWrapper>
           <MeetupPage />
-          {isMeetupHide && <ClientPages pageProps={{ ...props, params: Promise.resolve(params), searchParams: Promise.resolve(searchParams) }} />}
+          {isMeetupHide && <ClientPages />}
         </ToolBarWrapper>
       </RecordingProvider>
     </ClientWrapper>

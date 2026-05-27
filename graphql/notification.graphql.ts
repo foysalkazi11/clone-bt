@@ -63,3 +63,83 @@ export const SUBSCRIBE_USER_STATUS = gql(`
     }
   }
 `);
+
+gql(`
+  fragment NotificationBellItemFields on NotificationBellItem {
+    _id
+    type
+    subtype
+    title
+    message
+    timestamp
+    createdAt
+    priority
+    read_status
+    metadata
+    icon
+    link
+    tag
+    badge
+    is_archived
+    isJoinable
+    createdBy {
+      userId
+      displayName
+      image
+    }
+    userList {
+      userId
+      read_status
+      readAt
+    }
+  }
+`);
+
+export const LIST_NOTIFICATION_BELL = gql(`
+  query ListNotificationBell($input: NotificationBellListInput) {
+    listNotificationBell(input: $input) {
+      nextToken
+      unreadCount
+      items {
+        ...NotificationBellItemFields
+      }
+    }
+  }
+`);
+
+export const MARK_NOTIFICATION_BELL_AS_READ = gql(`
+  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {
+    markNotificationBellAsRead(input: $input) {
+      success
+      modifiedCount
+    }
+  }
+`);
+
+export const MARK_SINGLE_NOTIFICATION_AS_READ = gql(`
+  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {
+    markSingleNotificationAsRead(input: $input) {
+      success
+      modifiedCount
+    }
+  }
+`);
+
+export const MARK_ALL_NOTIFICATIONS_AS_READ = gql(`
+  mutation MarkAllNotificationsAsRead {
+    markAllNotificationsAsRead {
+      success
+      modifiedCount
+    }
+  }
+`);
+
+export const ON_MEET_JOINABLE_STATUS_CHANGED = gql(`
+  subscription OnMeetJoinableStatusChanged($tenantId: String!) {
+    onMeetJoinableStatusChanged(tenantId: $tenantId) {
+      tenantId
+      meetId
+      isJoinable
+    }
+  }
+`);

@@ -12,9 +12,12 @@ import { checkUserAccess } from "utils/access/accessCheck";
 import { refreshTokensServer, validateTokenServer } from "utils/auth/serverTokenRefresh";
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
-  const response = NextResponse.next();
+  const { pathname } = request.nextUrl;
 
-  const { pathname, searchParams } = request.nextUrl;
+  const response = NextResponse.next();
+  const isEventRoute = /^\/[^/]+\/event\/[^/]+$/.test(pathname);
+
+  const { searchParams } = request.nextUrl;
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
@@ -175,7 +178,15 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       else return tenantRedirect;
     }
   } else {
-    if (process.env.NODE_ENV === "development") return;
+    // Event routes are public — always pass through, even without auth
+    if (isEventRoute) return response;
+    if (process.env.NODE_ENV === "development") {
+      // In dev, only bypass auth redirect if a session object exists (even if tokens expired).
+      // If there is no session at all, still redirect to login so the Apollo client
+      // receives a real token rather than the "global" fallback which AppSync rejects.
+      if (session) return response;
+      return NextResponse.redirect(new URL(`/account/join`, request.url));
+    }
     // If the user is accessing non-tenant specific public pages
     if (
       isPublicPath(

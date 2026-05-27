@@ -1,0 +1,11 @@
+@import "mixins";
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  height: 100%;
+  overflow-y: auto;
+  @include autoScrollbar(4px);
+}

@@ -6,3 +6,7 @@ export {
   NOTIFICATION_EVENT,
 } from "./pusherNotification.config";
 export type { INotification, NotificationAction } from "./notification.types";
+export {
+  getNotificationActionUrl,
+  type NotificationActionUrlParams,
+} from "./getNotificationActionUrl";

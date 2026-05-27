@@ -10,12 +10,12 @@ import {
   faGrid2,
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment, use, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
 import ContentList from "@atomic/pages/archive/partials/contents/ContentList.component";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -51,14 +51,14 @@ const MediaUpload = dynamic(
   },
 );
 
-interface MediaListProps extends AppPageProps {
+interface MediaListProps {
   onShowComments?: (shelfId: string, mediaId: string) => void;
 }
 const MediaList = (props: MediaListProps) => {
   const { onShowComments } = props;
-  const searchParams = props.searchParams != null ? use(props.searchParams) : {};
-  const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-  const archiveId = searchParams["shelves"] || "";
+  const searchParams = useSearchParams();
+  const mediaId = searchParams.get(SearchParams.MEDIA_ID) ?? "";
+  const archiveId = searchParams.get("shelves") ?? "";
   const navigation = useNavigation();
   const router = useRouter();
   const pathname = usePathname();

@@ -1,5 +1,5 @@
 "use client";
-import React, { use } from "react";
+import React from "react";
 import {
   faCameraWeb,
   faCircleUser,
@@ -17,7 +17,10 @@ import {
   faMessages,
   faCommentLines,
   faToolbox,
+  faBagShopping as faBagShoppingLight,
+  faImages,
 } from "@fortawesome/pro-light-svg-icons";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import {
   faCameraWeb as faCameraWebSolid,
   faCircleUser as faCircleUserSolid,
@@ -31,24 +34,37 @@ import {
   faFolders as faFoldersSolid,
   faMessages as faMessagesSolid,
   faCommentLines as faCommentLinesSolid,
+  faBagShopping,
+  faImages as faImagesSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
+import { useParams } from "next/navigation";
 import { SpaceType } from "@type/graphql";
 import Sidemenu from "../partials/Sidemenu";
-import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU } from "data/menu";
+import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, COMMUNITY_LIBRARY_MENU } from "data/menu";
+import { useSpace } from "context/Space.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-interface SpaceSidemenuProps {
-  params: Promise<Params>;
-}
-const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
-  const resolvedParams = use(params);
-  const { space, room } = resolvedParams;
+import { useFitContext } from "context/Fit.context";
+
+// ── Main sidemenu ─────────────────────────────────────────────────────────────
+const SpaceSidemenu = () => {
+  const params = useParams() as Params;
+  const { space, room } = params;
   const isHome = space === "home";
   const isRoom = room !== "room";
   const { accessibleMenu } = useUserRoleAccess();
+  const spaceData = useSpace()?.space;
+  const isCommunitySpace = spaceData?.spaceType === SpaceType.Community;
+  const { photoAlbumEnabled } = useFitContext();
 
   const libraryMenus = accessibleMenu([
+    {
+      link: routes.library.hub,
+      title: "Hub",
+      icon: faBtHub,
+      iconSolid: faBtHub,
+    },
     {
       link: routes.library.stream,
       title: "Stream",
@@ -129,6 +145,27 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
       icon: faRocket,
       iconSolid: faRocketSolid,
     },
+    ...(isHome
+      ? [
+          {
+            link: routes.library.shop,
+            title: "Shop",
+            icon: faBagShoppingLight,
+            iconSolid: faBagShopping,
+          },
+        ]
+      : []),
+    // Photo Album — shown when photoAlbumEnabled (plan) AND space.albumEnabled (admin toggle).
+    ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
+      ? [
+          {
+            link: routes.library.album,
+            title: "Photos",
+            icon: faImages,
+            iconSolid: faImagesSolid,
+          },
+        ]
+      : []),
     {
       link: routes.library.tasks,
       title: "Toolbox",
@@ -158,20 +195,35 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
     },
   ]);
 
+  // Build community library sections — inject Photo Album into Apps section when enabled.
+  const communityLibrarySections = COMMUNITY_LIBRARY_MENU.map((section) => {
+    if (section.section !== "Apps") return section;
+    return {
+      ...section,
+      items: [
+        ...section.items.filter((item) => item.link !== routes.library.album),
+        ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
+          ? [{ link: routes.library.album, title: "Photos", icon: faImages, iconSolid: faImagesSolid }]
+          : []),
+      ],
+    };
+  });
+
+  const spaceTypeForSettings = space === "home" ? SpaceType.All : SpaceType.Community;
+
   const settingMenus = accessibleMenu(
     isRoom
       ? ROOM_SETTINGS_MENU
-      : SPACE_SETTINGS_MENU[
-          space === "home" ? SpaceType.All : SpaceType.Community
-        ],
+      : SPACE_SETTINGS_MENU[spaceTypeForSettings],
     "settings",
   );
 
   return (
     <Sidemenu
       isHome={isHome}
-      params={resolvedParams}
-      libraries={libraryMenus}
+      params={params}
+      libraries={isCommunitySpace ? [] : libraryMenus}
+      librarySections={isCommunitySpace ? communityLibrarySections : undefined}
       settings={settingMenus}
     />
   );

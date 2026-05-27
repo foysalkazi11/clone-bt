@@ -1,5 +1,4 @@
 "use client";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
@@ -11,10 +10,11 @@ import {
   faSearch,
   faEllipsisV,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment, use } from "react";
+import React, { Fragment } from "react";
+import { useParams } from "next/navigation";
 
-const Reports = (props: { params: Promise<Params & { project: string }> }) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const Reports = () => {
+  const { project } = useParams() as { project: string };
   return (
     <Fragment>
       <Actionbar
@@ -60,7 +60,7 @@ const Reports = (props: { params: Promise<Params & { project: string }> }) => {
           />
         </Menu>
       </Actionbar>
-      <TaskMenu project={params.project} />
+      <TaskMenu project={project} />
     </Fragment>
   );
 };

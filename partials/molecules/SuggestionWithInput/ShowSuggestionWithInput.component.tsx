@@ -24,7 +24,10 @@ type ShowSuggestionProps = React.ComponentPropsWithRef<"div"> & {
   virtualized?: boolean;
 };
 const ShowSuggestion = (
-  {
+  props: ShowSuggestionProps,
+  ref: ForwardedRef<HTMLInputElement>,
+) => {
+  const {
     list = [],
     handleClickList = () => {},
     placeholder = "Search...",
@@ -32,9 +35,7 @@ const ShowSuggestion = (
     border = "borderSecondary",
     virtualized = false,
     ...rest
-  }: ShowSuggestionProps,
-  ref = null as ForwardedRef<HTMLInputElement>,
-) => {
+  } = props;
   const [input, setInput] = useState("");
   const inputDebounceValue = useDebounce(input, 300);
   const suggestionBoxRef = useHideOnClickOutside(closeSuggestionBox);

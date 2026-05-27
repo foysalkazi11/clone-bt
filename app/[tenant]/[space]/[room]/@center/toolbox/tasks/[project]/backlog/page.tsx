@@ -1,6 +1,5 @@
 "use client";
-import React, { act, Fragment, use, useMemo, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { act, Fragment, useMemo, useState } from "react";
 import Sprint from "./partials/sprints/Sprint";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
@@ -27,14 +26,15 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { useParams } from "next/navigation";
 
-const BacklogPanel = (props: { params: Promise<Params & { project: string }> }) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const BacklogPanel = () => {
+  const { project } = useParams() as { project: string };
   const [open, setOpen] = useState(false);
   const { data } = useQuery(GET_ALL_SPRINTS, {
     variables: {
       input: {
-        projectId: params.project,
+        projectId: project,
         limit: 10,
         page: 1,
       },
@@ -61,7 +61,7 @@ const BacklogPanel = (props: { params: Promise<Params & { project: string }> }) 
     <Fragment>
       <AddQueue
         show={open}
-        projectId={params.project}
+        projectId={project}
         hideModal={() => {
           setOpen(false);
         }}
@@ -118,7 +118,7 @@ const BacklogPanel = (props: { params: Promise<Params & { project: string }> }) 
           />
         </Menu>
       </Actionbar>
-      <TaskMenu project={params.project} />
+      <TaskMenu project={project} />
       <DndContext
         sensors={sensors}
         onDragStart={onDragStart}

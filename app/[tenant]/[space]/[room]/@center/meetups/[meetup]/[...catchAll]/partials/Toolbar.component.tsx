@@ -55,9 +55,10 @@ import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticip
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { useLogger } from "@av-meetup-react/hooks/useLogger";
 import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
-import { useRecording } from "./recording/useRecording";
 import { useRecordingContext } from "./recording/RecordingProvider.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "library/notification";
+import { useUser } from "context/Auth.context";
 
 const toolBoxMenus: {
   name: string;
@@ -107,35 +108,53 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { currentMeetups, switchingMeetup } = useMeetupContext();
+  const { currentMeetups, switchingMeetup, updateUserMeetupStatus } = useMeetupContext();
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetup as string),
     [currentMeetups, meetup],
   );
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
-  const { modalState, setIsOpenModal, openRecordingSetup } =
+  const { modalState, setIsOpenModal, openRecordingSetup, showStopConfirmation } =
     useRecordingContext();
   const [leaveMeetupLoading, setLeaveMeetupLoading] = useState(false);
+  const { id: userId } = useUser();
 
   // logger.log("state in toolbarPosition", state);
 
   const leaveMeetup = React.useCallback(async () => {
+    const meetupId = meetup as string;
+    if (!meetupId) {
+      notification("error", "No meetup found !!!");
+      return;
+    }
+    if (!service) {
+      notification("error", "Service not found !!!");
+      return;
+    }
     try {
       setLeaveMeetupLoading(true);
       // await handleLeaveMeetup();
-      await service?.kickTheMeetupParticipant(meetup as string);
-      setLeaveMeetupLoading(false);
+      const ok = await service.kickTheMeetupParticipant({
+        meetupId,
+        ...(userId ? { userId } : {}),
+      });
+      if (!ok) {
+        notification("error", "Failed to leave the meetup !!!");
+      }
+      updateUserMeetupStatus({
+        isPreviewed: false,
+        isJoined: false,
+      });
       // await currentMeetups.handleGetMeetups();
       handleRedirect();
     } catch (error) {
       console.error(error);
-      setLeaveMeetupLoading(false);
       handleRedirect();
     } finally {
       setLeaveMeetupLoading(false);
     }
-  }, [service, meetup, handleRedirect]);
+  }, [service, meetup, userId, handleRedirect, updateUserMeetupStatus]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
@@ -143,6 +162,10 @@ const Toolbar = () => {
       await handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
+      });
+      updateUserMeetupStatus({
+        isPreviewed: false,
+        isJoined: false,
       });
       // service?.updateMeetup({
       //   endTime: new Date(),
@@ -167,33 +190,6 @@ const Toolbar = () => {
     );
     // toggle("right");
   }, [router, navigation, meetup, queryParamsObject]);
-
-  const handleStartRecording = useCallback(() => {
-    service
-      ?.startRecording({
-        meetupId: meetup as string,
-        title: currentMeetup!.title,
-      })
-      .then((result) => {
-        console.log("Recording started:", result.egressId);
-      })
-      .catch((error) => {
-        console.error("Failed to start recording:", error);
-      });
-  }, [service, meetup, currentMeetup]);
-
-  const handleStopRecording = useCallback(() => {
-    if (!meetup) return;
-
-    service
-      ?.stopRecording({ meetupId: meetup as string })
-      .then((result) => {
-        console.log("Recording stopped:", result.message);
-      })
-      .catch((error) => {
-        console.error("Failed to stop recording:", error);
-      });
-  }, [service, meetup]);
 
   const toolbarMenus: {
     name: string;
@@ -244,13 +240,17 @@ const Toolbar = () => {
         handler: mirrorRoute,
         active: pathname.includes("/mirror"),
       },
-      {
-        name: state.isRecording ? "Stop Recording" : "Start Recording",
-        icon: faRecordVinyl,
-        handler: openRecordingSetup,
-        active: state.isRecording,
-        activeColor: "rgb(239 68 68/1)",
-      },
+      ...(participantState.userInfo?.permissions?.canCloseMeetForAll
+        ? [
+            {
+              name: state.isRecording ? "Stop Recording" : "Start Recording",
+              icon: faRecordVinyl,
+              handler: state.isRecording ? showStopConfirmation : openRecordingSetup,
+              active: state.isRecording,
+              activeColor: "rgb(239 68 68/1)",
+            },
+          ]
+        : []),
       {
         name: "Pause",
         icon: faCirclePause,
@@ -269,7 +269,9 @@ const Toolbar = () => {
       mirrorRoute,
       pathname,
       openRecordingSetup,
+      showStopConfirmation,
       participantState.isPaused,
+      participantState.userInfo?.permissions?.canCloseMeetForAll,
       actions,
     ],
   );

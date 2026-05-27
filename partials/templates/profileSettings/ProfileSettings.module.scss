@@ -58,16 +58,16 @@
   }
   &__banner {
     > * {
-      height: 108px;
-      // width: 360px;
+      aspect-ratio: 4 / 1;
       width: 100%;
+      min-height: 5rem;
     }
   }
   &__discovery {
     > * {
-      height: 108px;
-      // width: 192px;
+      aspect-ratio: 16 / 9;
       width: 100%;
+      min-height: 5rem;
     }
   }
 
@@ -114,8 +114,137 @@
 .submitBtn {
   padding-top: 2.5rem;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+.deleteLink {
+  font-size: 0.8125rem;
+  color: var(--color-warning, #ef4444);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.bannerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.125rem;
+}
+
+.overlayToggleBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--foreground, #9ca3af);
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  transition: color 0.15s;
+  &:hover {
+    color: var(--foreground-dark, #374151);
+  }
+}
+
+.overlayControls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--background-light, #f9fafb);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 0.5rem;
+  margin-bottom: 0.625rem;
+}
+
+.overlayRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--foreground, #374151);
+}
+
+.overlaySlider {
+  flex: 1;
+  max-width: 120px;
+  accent-color: var(--secondary);
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.overlayDirGroup {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.overlayDirBtn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 0.375rem;
+  background: var(--background, #fff);
+  cursor: pointer;
+  color: var(--foreground, #374151);
+  transition: all 0.15s;
+  &:hover:not(:disabled) {
+    border-color: var(--secondary);
+    color: var(--secondary);
+  }
+  &--active {
+    border-color: var(--secondary);
+    background: var(--secondary);
+    color: #fff;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.titleCheckbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  label {
+    font-size: 0.8125rem;
+    color: var(--foreground, #374151);
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    display: inline;
+  }
 }

@@ -1,8 +1,29 @@
 import { MeetupTypeEnum } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
-import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
+import { ApolloCache, FieldFunctionOptions, gql, Reference } from "@apollo/client";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import routes from "routes";
+
+const EMOJI_UPDATE_FRAGMENT = gql`
+  fragment EmojiUpdate on Message {
+    emojis {
+      name
+      emoji
+      emojiCode
+      emojiCount
+      image
+      skinTone
+      userList {
+        userId {
+          _id
+          displayName
+          firstName
+          lastName
+        }
+      }
+    }
+  }
+`;
 
 /** Get a stable id for deduping: Apollo ref (e.g. "Message:id") or _id. */
 function getItemId(item: any): string | null {
@@ -269,6 +290,50 @@ export const TYPE_POLICIES = {
           }
         },
       },
+      // Subscription update payloads (updateMessageSubscription) only populate
+      // `emojis` — all resolved reference fields come back null. These merge
+      // functions preserve the existing cached value whenever incoming is null
+      // so avatar, name, spaceInfo, etc. are never wiped out by a reaction event.
+      senderInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      receiverInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      spaceInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      roomInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      meetInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      replySiblingParentId: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      blogInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      archiveInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      mediaInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
+      chatInfo: {
+        merge: (existing: unknown, incoming: unknown) =>
+          incoming !== null && incoming !== undefined ? incoming : (existing ?? null),
+      },
     },
   },
 };
@@ -323,6 +388,23 @@ export function editMessageToThread(
   message: Message,
 ) {}
 
+// Guards against the stale createHomeMessage fan-out (Lambda container reuse)
+// delivering emojis:[] after the correct updateMessageSubscription has already
+// written live reactions into the cache. Only preserves existing when incoming
+// is empty AND the cache already holds at least one emoji.
+function resolveEmojis(
+  cache: ApolloCache<object>,
+  cacheId: string,
+  incoming: Message["emojis"],
+): Message["emojis"] {
+  if (incoming && incoming.length > 0) return incoming;
+  const existing = cache.readFragment<{ emojis: Message["emojis"] }>({
+    id: cacheId,
+    fragment: EMOJI_UPDATE_FRAGMENT,
+  });
+  return existing?.emojis?.length ? existing.emojis : incoming;
+}
+
 export const addCommentToMedia = (
   cache: ApolloCache<object>,
   message: Message,
@@ -330,6 +412,18 @@ export const addCommentToMedia = (
 ) => {
   const cacheId = cache.identify(message);
   if (!cacheId) return;
+
+  // Write updated emoji data to the normalized cache entry before touching the list.
+  // For existing messages (reaction updates via updateMessageSubscription) this is the
+  // only write needed — the list structure stays unchanged. For new messages Apollo
+  // merges the initial emojis as part of the full object write below.
+  if (message.emojis !== undefined) {
+    cache.writeFragment({
+      id: cacheId,
+      fragment: EMOJI_UPDATE_FRAGMENT,
+      data: { emojis: resolveEmojis(cache, cacheId, message.emojis) },
+    });
+  }
 
   if (message.parentId === "") {
     cache.modify({
@@ -372,6 +466,15 @@ export const addCommentToMeetStream = (
 ) => {
   const cacheId = cache.identify(message);
   if (!cacheId) return;
+
+  if (message.emojis !== undefined) {
+    cache.writeFragment({
+      id: cacheId,
+      fragment: EMOJI_UPDATE_FRAGMENT,
+      data: { emojis: resolveEmojis(cache, cacheId, message.emojis) },
+    });
+  }
+
   cache.modify({
     fields: {
       listMessagesForSpace: (prevMessages, { readField, toReference }) => {

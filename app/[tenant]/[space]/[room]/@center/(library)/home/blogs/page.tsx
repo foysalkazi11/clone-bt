@@ -1,6 +1,5 @@
 "use client";
-import React, { Fragment, use, useMemo, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useMemo, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -16,7 +15,7 @@ import {
   GetAllFeaturedBlogsQuery,
   SmartCollectionEnum,
 } from "@type/graphql";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import Blog from "./partials/Blog";
@@ -33,8 +32,8 @@ import DateRangePicker from "@atomic/ui/forms/date-range";
 import UserSelect from "@atomic/ui/users/Select";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
-const BlogHub = (props: { params: Promise<Params> }) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const BlogHub = () => {
+  const params = useParams() as Params;
   const router = useRouter();
   const navigate = useNavigation();
   const { filters, dispatch } = useBlogFilters();

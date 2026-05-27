@@ -109,24 +109,24 @@ const useUpdateCacheMessage = () => {
       addCommentToMedia(cache, message, variables);
     }
 
-    // if (
-    //   (!senderId || !isExist("muteUserList", senderId as string)) &&
-    //   meetInfo?.meetId &&
-    //   meetInfo.meetupType === MeetupTypeEnum.Meet &&
-    //   parentId
-    // ) {
-    //   const variables: TSpaceMessageQuery = {
-    //     order: MessageOrderType.Ascending,
-    //     nextToken: "",
-    //     prevToken: "",
-    //     space: "home",
-    //     room: roomInfo?.slug || "",
-    //     user: "",
-    //     messageId: "",
-    //     receiver: receiverId,
-    //   };
-    //   addCommentToMedia(cache, message, variables);
-    // }
+    if (
+      (!senderId || !isExist("muteUserList", senderId as string)) &&
+      meetInfo?.meetId &&
+      meetInfo.meetupType === MeetupTypeEnum.Meet &&
+      parentId
+    ) {
+      const variables: TSpaceMessageQuery = {
+        order: MessageOrderType.Ascending,
+        nextToken: "",
+        prevToken: "",
+        space: "home",
+        room: roomInfo?.slug || "",
+        user: "",
+        messageId: "",
+        receiver: receiverId,
+      };
+      addCommentToMedia(cache, message, variables);
+    }
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) &&
       meetInfo?.meetId &&

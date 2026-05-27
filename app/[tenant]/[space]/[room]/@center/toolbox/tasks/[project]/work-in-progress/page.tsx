@@ -1,5 +1,4 @@
 "use client";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
@@ -11,7 +10,8 @@ import {
   faSliders,
   faTasks,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment, use, useMemo, useState } from "react";
+import React, { Fragment, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   DndContext,
   DragEndEvent,
@@ -45,8 +45,8 @@ import { toastError } from "library/toast";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 
-const TasksCenter = (props: { params: Promise<Params & { project: string }> }) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const TasksCenter = () => {
+  const { project } = useParams() as { project: string };
   const [columns, setColumns] = useState<TProjectStatus[]>([]);
   const [tickets, setTickets] = useState<TTicket[]>([]);
   const [draggingColumn, setDraggingColumn] = useState<TProjectStatus | null>(
@@ -56,7 +56,7 @@ const TasksCenter = (props: { params: Promise<Params & { project: string }> }) =
 
   useQuery(GET_ALL_PROJECT_STATE, {
     variables: {
-      projectId: params.project,
+      projectId: project,
     },
     onCompleted(data) {
       if (!data) return;
@@ -65,7 +65,7 @@ const TasksCenter = (props: { params: Promise<Params & { project: string }> }) =
   });
   useQuery(GET_TASKS_FOR_ACTIVE_SPRINT, {
     variables: {
-      projectId: params.project,
+      projectId: project,
     },
     onCompleted(data) {
       if (!data) return;
@@ -262,7 +262,7 @@ const TasksCenter = (props: { params: Promise<Params & { project: string }> }) =
           />
         </Menu>
       </Actionbar>
-      <TaskMenu project={params.project} />
+      <TaskMenu project={project} />
       <DndContext
         sensors={sensors}
         onDragStart={onDragStart}

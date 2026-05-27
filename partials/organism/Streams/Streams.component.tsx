@@ -33,7 +33,11 @@ export interface StreamsProps extends PostProps {
   onViewReply?: (id: string) => void;
   /** message view from client or admin */
   viewFrom?: MessageViewFrom;
+  /** Render messages as DM bubbles (left/right, self vs other) */
+  isDm?: boolean;
 }
+
+const STACKING_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 
 export const Streams = (props: StreamsProps) => {
   const {
@@ -44,6 +48,7 @@ export const Streams = (props: StreamsProps) => {
     onReplies,
     onViewReply,
     viewFrom = "client",
+    isDm = false,
     ...methods
   } = props;
 
@@ -73,6 +78,19 @@ export const Streams = (props: StreamsProps) => {
     } else {
       date = format(createdAt, "EEE, MMM d");
     }
+
+    // Same-sender stacking: suppress avatar/name when consecutive messages from the same
+    // sender arrive within a 5-minute window with no date break or structural content.
+    const nextStream = streams[index - 1]; // list is newest-first; next rendered = index - 1
+    const isStacked =
+      !date &&
+      !!nextStream &&
+      nextStream.senderId === stream.senderId &&
+      !stream.meetInfo &&
+      !stream.inviteInfo &&
+      !stream.parentId &&
+      Math.abs(createdAt.getTime() - parseISO(nextStream.createdAt).getTime()) <
+        STACKING_WINDOW_MS;
 
     return (
       <Fragment key={_id}>
@@ -127,6 +145,8 @@ export const Streams = (props: StreamsProps) => {
             <Post
               {...stream}
               {...methods}
+              hideHeader={isStacked}
+              isDm={isDm}
               onReply={() => onReplies({ parent: stream, sibling: null })}
             />
           )}
@@ -159,6 +179,7 @@ export const Streams = (props: StreamsProps) => {
                   isReply
                   {...reply}
                   {...methods}
+                  isDm={isDm}
                   onReply={() => onReplies({ parent: stream, sibling: reply })}
                 />
               </div>
